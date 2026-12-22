@@ -167,6 +167,7 @@ Reviewed in Chrome at 1440, 1100, 1024, 768, 390, and 360 px widths:
 - mobile menu focus trap, Escape close, focus return, and scroll lock verified
 - services tabs verified by keyboard (Arrow keys, Home/End)
 - reduced-motion mode disables the hero sequence and smooth scrolling
+- Netlify production deploy verified at https://gobacolod.netlify.app/ (build from `main`, canonical/OG URLs, headers, image loading)
 - live email-app delivery cannot be automated in a headless browser; the form's validation and mailto builder should be checked once in a desktop browser before launch
 
 ## Third-party assets and licenses
