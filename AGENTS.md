@@ -5,7 +5,7 @@
 1. Read `DESIGN.md` in full. It is the visual source of truth: palette, type scale, spacing, layout, section plans, and content rules.
 2. Read the existing code and component CSS before editing. Match the established naming and token usage.
 3. Use the `frontend-design` skill in `.opencode/skills/frontend-design/SKILL.md` for landing-page and UI work. Load it with `@frontend-design` or read it directly.
-4. Do not copy the visual language of the old `Sa-gg/GoBacolod` travel app. That repository is a separate product. This repository is the GoBacolod software-solutions studio website.
+4. Do not add a project to Selected Work unless the owner has explicitly approved it for this website. Public GitHub repositories are not automatically portfolio items.
 5. Never fabricate company information, clients, testimonials, project results, statistics, response times, or social accounts.
 
 ## Design rules
@@ -22,7 +22,7 @@
 
 - The contact email (`hello@gobacolod.com`) is a placeholder until the owner confirms a real inbox. Keep it configurable through `VITE_CONTACT_EMAIL` and documented in `README.md`.
 - The contact form currently opens the visitor's email app with a prefilled message. If you add a real backend or form service, update the helper, UI note, status copy, and `docs/CONTACT_FORM.md`.
-- Selected work may only reference verifiable projects under the owner's public GitHub account (`Sa-gg`). Keep project descriptions factual and update links when needed.
+- Selected Work may only feature projects the owner has explicitly approved for the website. Keep project descriptions factual and update links when needed.
 - Copy is plain, direct, and specific. Sentence case for headings. No filler marketing language.
 
 ## Stack and conventions

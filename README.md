@@ -4,8 +4,6 @@ The landing page for **GoBacolod**, a software solutions studio based in Bacolod
 
 **Live site (GitHub Pages):** https://sa-gg.github.io/gobacolod-website/
 
-> This is the company website. The existing [`Sa-gg/GoBacolod`](https://github.com/Sa-gg/GoBacolod) repository is a separate Smart Travel & Commute product and was not modified.
-
 ## Stack
 
 - [Vite 8](https://vite.dev/) + [React 19](https://react.dev/) + TypeScript
@@ -52,7 +50,7 @@ gobacolod/
 │   │   ├── fonts/                   # self-hosted Latin WOFF2 files + OFL licenses
 │   │   └── work/                    # real project screenshots (Beehive, Parfly)
 │   ├── components/                  # Header, Hero, Blueprint, Services, Industries, Work,
-│   │   │                            # MobilitySchematic, Approach, About, Contact, Footer, Logo, Icons
+│   │   │                            # Approach, About, Contact, Footer, Logo, Icons
 │   ├── data/site.ts                 # all copy/content, links, services, projects, process
 │   ├── hooks/useBacolodTime.ts      # live Asia/Manila clock
 │   ├── lib/mailto.ts                # project-brief → mailto URL helper
@@ -72,26 +70,26 @@ All main content lives in [`src/data/site.ts`](src/data/site.ts):
 - `sectors` — businesses, education, NGOs, public sector
 - `processSteps` — the five-step approach
 - `principles` — About section principles
-- `projects` — selected work (featured project + secondary projects)
+- `projects` — Selected Work entries the owner has approved for display (use `projects[0]` as the featured build; remaining entries render in the alternating `work-list` layout)
 - `site` — contact email, social links, coordinates
 
 After changing project entries, keep the `project-visual--<id>` hooks and screenshot dimensions (16:10, 1440×900 or larger) in mind. Project screenshots are imported from `src/assets/work/`.
 
 ## Selected work: sources and accuracy
 
-The work section features three real, verifiable builds from the founder's public repositories. No clients, metrics, testimonials, or results are invented.
+The work section features two real, verifiable builds from the founder's public repositories. No clients, metrics, testimonials, or results are invented.
 
 | Project | Live | Source | What the page claims (all from the linked repo) |
 |---|---|---|---|
 | Beehive — Restaurant POS & management system | https://beehive-pwa.netlify.app | https://github.com/Sa-gg/beehive-pwa | Offline-first PWA with IndexedDB; POS, orders, inventory, staff roles, sales reporting; server edition used PostgreSQL |
 | Parfly — Courier management platform | https://parfly.netlify.app | https://github.com/Sa-gg/Parfly | Customer and driver apps, web admin panel, role-based access, live parcel tracking |
-| GoBacolod — Smart travel & commute concept | https://gobacolod.vercel.app | https://github.com/Sa-gg/GoBacolod | AI-assisted jeepney routing, fare guidance, event-aware route changes, local discovery, governed transit data (RAG + MCP concept) |
 
 Screenshot notes:
 
 - `src/assets/work/beehive-pos.jpg` — captured from the live Beehive POS screen using the public demo account documented in the project README.
 - `src/assets/work/parfly-home.jpg` — captured from the live Parfly landing page.
-- GoBacolod uses a custom vector **route concept schematic** (`MobilitySchematic.tsx`), clearly captioned as a schematic rather than a screenshot.
+
+Only add another entry if the owner explicitly approves that project for marketing. Update `src/data/site.ts` and re-check live copy/screenshots before adding it.
 
 If any live project changes, re-check the copy in `src/data/site.ts` before launch.
 

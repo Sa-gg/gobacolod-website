@@ -43,10 +43,10 @@ export type Project = {
   highlights: string[]
   tech: string[]
   liveUrl: string
+  liveLabel: string
   sourceUrl: string
-  image?: string
-  imageAlt?: string
-  illustration?: 'mobility'
+  image: string
+  imageAlt: string
   caption: string
 }
 
@@ -283,6 +283,7 @@ export const projects: Project[] = [
     ],
     tech: ['React', 'TypeScript', 'IndexedDB', 'PostgreSQL'],
     liveUrl: 'https://beehive-pwa.netlify.app',
+    liveLabel: 'Open live app',
     sourceUrl: 'https://github.com/Sa-gg/beehive-pwa',
     image: beehiveImage,
     imageAlt:
@@ -303,29 +304,12 @@ export const projects: Project[] = [
     ],
     tech: ['React', 'React Native', 'Node.js', 'PostgreSQL'],
     liveUrl: 'https://parfly.netlify.app',
+    liveLabel: 'Open live app',
     sourceUrl: 'https://github.com/Sa-gg/Parfly',
     image: parflyImage,
     imageAlt:
       'Parfly landing page with the headline Deliver Faster and an illustration of a courier on a scooter',
     caption: 'PARFLY / LIVE LANDING PAGE',
-  },
-  {
-    id: 'gobacolod',
-    index: '03',
-    title: 'GoBacolod',
-    type: 'Smart travel & commute platform',
-    description:
-      'A smart travel and commute concept for Bacolod City, bringing together jeepney routing, fare guidance, event-aware route changes, and local discovery on top of governed transit data.',
-    highlights: [
-      'AI route assistant with governed data',
-      'Event overlays and fare guidance',
-      'Local points of interest and developer API',
-    ],
-    tech: ['Next.js', 'TypeScript', 'MCP', 'RAG'],
-    liveUrl: 'https://gobacolod.vercel.app',
-    sourceUrl: 'https://github.com/Sa-gg/GoBacolod',
-    illustration: 'mobility',
-    caption: 'GOBACOLOD / ROUTE CONCEPT SCHEMATIC',
   },
 ]
 

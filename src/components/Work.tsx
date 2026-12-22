@@ -1,30 +1,29 @@
 import type { ReactNode } from 'react'
-import { featuredProject, secondaryProjects } from '../data/site'
+import { featuredProject, projects, secondaryProjects } from '../data/site'
 import type { Project } from '../data/site'
 import { ArrowUpRight } from './Icons'
-import { MobilitySchematic } from './MobilitySchematic'
 import './Work.css'
+
+const totalProjects = String(projects.length).padStart(2, '0')
 
 function ProjectVisual({ project }: { project: Project }) {
   return (
     <figure className={`project-visual project-visual--${project.id}`}>
       <div className="project-visual__mat">
-        {project.illustration === 'mobility' ? (
-          <MobilitySchematic />
-        ) : (
-          <img
-            src={project.image}
-            alt={project.imageAlt ?? ''}
-            width={1440}
-            height={900}
-            loading="lazy"
-            decoding="async"
-          />
-        )}
+        <img
+          src={project.image}
+          alt={project.imageAlt}
+          width={1440}
+          height={900}
+          loading="lazy"
+          decoding="async"
+        />
       </div>
       <figcaption className="project-visual__caption">
         <span>{project.caption}</span>
-        <span>{project.index} / 03</span>
+        <span>
+          {project.index} / {totalProjects}
+        </span>
       </figcaption>
     </figure>
   )
@@ -64,7 +63,7 @@ function ProjectDetails({ project }: { project: Project }) {
 
       <div className="work__actions">
         <ExternalLink href={project.liveUrl} withIcon>
-          Open live {project.id === 'gobacolod' ? 'platform' : 'app'}
+          {project.liveLabel}
         </ExternalLink>
         <ExternalLink href={project.sourceUrl}>View source</ExternalLink>
       </div>
@@ -82,8 +81,8 @@ export function Work() {
           </h2>
           <div className="section-head__aside">
             <p className="lead">
-              Three real systems built under the GoBacolod name — for restaurant operations,
-              courier logistics, and getting around Bacolod.
+              Two real systems built under the GoBacolod name — one for restaurant operations, one
+              for courier logistics.
             </p>
           </div>
         </div>
@@ -103,14 +102,16 @@ export function Work() {
           </div>
         </article>
 
-        <div className="work-grid">
-          {secondaryProjects.map((project) => (
+        <div className="work-list">
+          {secondaryProjects.map((project, index) => (
             <article
-              className="work-item"
+              className={`work-item${index % 2 === 0 ? ' work-item--reverse' : ''}`}
               key={project.id}
               aria-labelledby={`project-${project.id}-title`}
             >
-              <ProjectVisual project={project} />
+              <div className="work-item__visual">
+                <ProjectVisual project={project} />
+              </div>
 
               <div className="work-item__content">
                 <div>

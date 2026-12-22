@@ -54,9 +54,8 @@ Restraint:  No SaaS card grids, gradient blobs, glassmorphism, fake dashboards/m
 | `--line-inverse` | `rgba(245, 243, 238, 0.18)` | Hairlines on ink |
 | `--terracotta` | `#E76B3C` | Single accent: primary actions, origin tile, active markers |
 | `--terracotta-hover` | `#ED7A4E` | Primary button hover (ink text 6.24:1) |
-| `--sage` | `#A8B6A1` | Full-bleed industries field, route illustration, coordinates plate |
+| `--sage` | `#A8B6A1` | Full-bleed industries field, coordinates plate, diagram accents |
 | `--sage-tint` | `#E6EAE2` | About poster, quiet project mats |
-| `--sage-deep` | `#3F5243` | Decorative line work on sage only |
 
 ### Color rules
 
@@ -121,7 +120,7 @@ Self-hosted: Latin WOFF2 subsets copied from Fontsource packages into `src/asset
 2. **Hero** — asymmetric 12-column split: 7 columns of typography (meta row with live Bacolod time, four-line headline with small swing indents, supporting paragraph, two CTAs) + 5-column system blueprint plate. Single orchestrated load sequence: headline lines rise, copy settles, blueprint connectors draw.
 3. **Services** — paper. Split heading. Interactive vertical tab catalogue on the left (S.01–S.06) driving a large ink detail plate on the right, with blueprint grid, title, description, deliverables list, and ideal-fit note. Tabs use full keyboard support.
 4. **Industries** — full-bleed sage band. Large ink heading + short lead, then four hairline-separated columns (BIZ / EDU / NGO / GOV), each with description and common systems. No cards, no icons.
-5. **Selected work** — paper. One featured build (Beehive) in a 7/5 visual-text split, followed by a two-column pair (Parfly, GoBacolod). Real screenshots/illustrations are mounted on tinted paper mats with mono captions. Every project has a factual description, highlights, tech line, and links to the live build/source.
+5. **Selected work** — paper. One featured build (Beehive) in a 7/5 visual-text split, followed by an approved secondary build (Parfly) in a reversed 5/7 row. Real screenshots are mounted on tinted paper mats with mono captions. Every project has a factual description, highlights, tech line, and links to the live build/source.
 6. **Approach** — full-bleed ink. Paper text on ink. Five-step process rail (Understand, Plan, Design & Build, Deploy, Support) connected by a continuous hairline with numbered square nodes; stacks into a vertical rail on mobile.
 7. **About** — paper. Left: "Local roots. / Digital reach." in large display type + a sage-tint poster with coordinates and the origin/reach arcs. Right: "Technology should solve real problems." + philosophy paragraphs + three principles separated by rules.
 8. **Contact** — `--paper-2` band. Left: final CTA, supporting copy, email, social links, a useful-first-message note. Right: paper project-brief form with 1px ink border, native validation, clear focus, mailto delivery, and an aria-live status note. Integration requirements are documented in `docs/CONTACT_FORM.md`.
@@ -204,7 +203,6 @@ All padding, margin, gap, and size values in component CSS must come from these 
   --terracotta-hover: #ed7a4e;
   --sage: #a8b6a1;
   --sage-tint: #e6eae2;
-  --sage-deep: #3f5243;
   --focus-light: #171a1c;
   --focus-dark: #f5f3ee;
 
@@ -228,13 +226,14 @@ All padding, margin, gap, and size values in component CSS must come from these 
 ## Content and credibility rules
 
 - Never invent clients, testimonials, awards, years in business, project counts, response-time promises, or performance metrics.
-- Selected work must describe only what is verifiable in the linked project. Screenshots must come from the real live product or be clearly presented as a schematic illustration.
+- Selected work must describe only what is verifiable in the linked project. Screenshots must come from the real live product.
+- Only owner-approved projects may appear in Selected Work. Never add a project just because it is public on GitHub.
 - The contact email `hello@gobacolod.com` is a configurable placeholder until a real inbox is confirmed. The form currently composes an email on the visitor's device; it does not store or transmit data.
 - Keep copy plain, specific, and confident. Prefer "we design and build systems around how your organization works" over "we empower digital transformation."
 
 ## Review checklist
 
-- [ ] Hero reads as a software studio, not a travel app or a generic SaaS template.
+- [ ] Hero reads as a software studio, not a generic SaaS template.
 - [ ] Accent color occupies less than ~10% of the visible page.
 - [ ] Each section has a distinct composition, not a repeated three-card row.
 - [ ] No horizontal overflow at 1440px, 1024px, 768px, or 390px.
