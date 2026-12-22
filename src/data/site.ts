@@ -90,6 +90,16 @@ export const navItems: NavItem[] = [
   { label: 'About', href: '#about' },
 ]
 
+export const fieldNotes = [
+  'Local roots',
+  'Digital reach',
+  'School systems',
+  'Business systems',
+  'Web platforms',
+  'Automation',
+  'Bacolod, Philippines',
+]
+
 export const services: Service[] = [
   {
     code: 'S.01',

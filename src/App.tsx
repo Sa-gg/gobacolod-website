@@ -1,6 +1,7 @@
 import { About } from './components/About'
 import { Approach } from './components/Approach'
 import { Contact } from './components/Contact'
+import { FieldNoteRibbon } from './components/FieldNoteRibbon'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
@@ -18,6 +19,7 @@ export default function App() {
       <main id="main">
         <Hero />
         <Services />
+        <FieldNoteRibbon />
         <Industries />
         <Work />
         <Approach />

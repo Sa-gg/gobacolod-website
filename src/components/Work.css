@@ -13,7 +13,6 @@
 
 .work-feature__content {
   grid-column: 8 / span 5;
-  padding-top: var(--space-xs);
 }
 
 .work__kicker {
@@ -77,11 +76,21 @@
 
 .work__modules li {
   display: grid;
-  grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
+  grid-template-columns: auto minmax(5.5rem, auto) minmax(0, 1fr);
   align-items: baseline;
-  gap: var(--space-s);
+  column-gap: var(--space-xs);
   padding-block: var(--space-2xs);
   border-bottom: 1px solid var(--line);
+}
+
+.work__module-index {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
 }
 
 .work__module-name {
@@ -100,24 +109,37 @@
 }
 
 .work__status {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2xs);
+  --status-mark: 0.45rem;
+
   margin-top: var(--space-m);
   padding-top: var(--space-xs);
   border-top: 1px solid var(--line);
+}
+
+.work__status-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.work__status-mark {
+  width: var(--status-mark);
+  height: var(--status-mark);
+  flex: none;
+  background: var(--accent);
+}
+
+.work__status-label {
+  color: var(--ink-3);
+}
+
+.work__status-text {
+  margin-top: var(--space-3xs);
+  padding-left: calc(var(--status-mark) + var(--space-2xs));
   color: var(--ink);
   font-size: var(--step--1);
   font-weight: 500;
   line-height: 1.5;
-}
-
-.work__status-mark {
-  width: 0.45rem;
-  height: 0.45rem;
-  flex: none;
-  margin-top: 0.48em;
-  background: var(--accent);
 }
 
 .work__meta {
@@ -155,19 +177,93 @@
   margin: 0;
 }
 
+.project-visual__plate-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3xs) var(--space-s);
+  margin-bottom: var(--space-2xs);
+  padding-bottom: var(--space-2xs);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.project-visual__plate-header span:last-child {
+  margin-left: auto;
+}
+
 .project-visual__mat {
-  padding: clamp(var(--space-s), 2.4vw, var(--space-l));
-  overflow: hidden;
+  --visual-pad: clamp(var(--space-s), 2.4vw, var(--space-l));
+  --crop-inset: calc(var(--visual-pad) - var(--space-xs));
+
+  position: relative;
+  padding: var(--visual-pad);
+  overflow: clip;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper-2);
 }
 
-.project-visual__mat img {
-  width: 100%;
+/* Corner crop marks sit inside the mat padding, framing the screenshot
+   without touching it. They share the mat layer, so they drift with the
+   print while the plate header and caption stay fixed. */
+.project-visual__mat::before,
+.project-visual__mat::after {
+  position: absolute;
+  inset: var(--crop-inset);
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--tick-paper), var(--tick-paper)),
+    linear-gradient(var(--tick-paper), var(--tick-paper)),
+    linear-gradient(var(--tick-paper), var(--tick-paper)),
+    linear-gradient(var(--tick-paper), var(--tick-paper));
+  background-repeat: no-repeat;
+  background-size:
+    var(--mark-size) 1px,
+    1px var(--mark-size),
+    var(--mark-size) 1px,
+    1px var(--mark-size);
+  content: '';
+  pointer-events: none;
+}
+
+.project-visual__mat::before {
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top;
+}
+
+.project-visual__mat::after {
+  background-position:
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom;
+}
+
+.project-visual__viewport {
+  position: relative;
+  z-index: 1;
   aspect-ratio: 16 / 10;
+  overflow: clip;
   border: 1px solid rgba(14, 29, 62, 0.22);
   border-radius: var(--radius);
+}
+
+.project-visual__viewport img {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
   object-fit: cover;
   object-position: top left;
 }
@@ -176,7 +272,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-s);
-  margin-top: var(--space-xs);
+  margin-top: var(--space-s);
   color: var(--ink-3);
   font-family: var(--font-mono);
   font-size: var(--step--2);
@@ -214,7 +310,6 @@
   display: flex;
   grid-column: 8 / span 5;
   flex-direction: column;
-  padding-top: var(--space-xs);
 }
 
 .work-item--reverse .work-item__visual {
@@ -264,7 +359,6 @@
   .work-feature__content,
   .work-item__content {
     max-width: 42rem;
-    padding-top: 0;
   }
 }
 
@@ -276,5 +370,19 @@
 
   .project-visual__caption span:last-child {
     display: none;
+  }
+
+  .work__modules li {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--space-3xs);
+  }
+
+  .work__module-index {
+    grid-row: 1 / span 2;
+  }
+
+  .work__module-name,
+  .work__module-role {
+    grid-column: 2;
   }
 }

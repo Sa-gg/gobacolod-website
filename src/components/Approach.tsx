@@ -15,28 +15,34 @@ export function Approach() {
           </p>
         </div>
 
-        <ol className="process-rail">
-          {processSteps.map((step) => {
-            const isBuildStep = step.number === '03'
+        <div className="process-rail">
+          <span className="process-rail__progress" aria-hidden="true" />
+          <ol className="process-rail__list">
+            {processSteps.map((step) => {
+              const isBuildStep = step.number === '03'
 
-            return (
-              <li
-                className={`process-step${isBuildStep ? ' process-step--build' : ''}`}
-                key={step.number}
-              >
-                <span className="process-step__marker" aria-hidden="true">
-                  {step.number}
-                </span>
-                <h3 className="process-step__title">{step.title}</h3>
-                <p className="process-step__description">{step.description}</p>
-                <div className="process-step__output">
-                  <span className="mono-label">You leave with</span>
-                  <p>{step.output}</p>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
+              return (
+                <li
+                  className={`process-step${isBuildStep ? ' process-step--build' : ''}`}
+                  key={step.number}
+                >
+                  <span className="process-step__ghost" aria-hidden="true">
+                    {step.number}
+                  </span>
+                  <span className="process-step__marker" aria-hidden="true">
+                    {step.number}
+                  </span>
+                  <h3 className="process-step__title">{step.title}</h3>
+                  <p className="process-step__description">{step.description}</p>
+                  <div className="process-step__output">
+                    <span className="mono-label">You leave with</span>
+                    <p>{step.output}</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
       </div>
     </section>
   )

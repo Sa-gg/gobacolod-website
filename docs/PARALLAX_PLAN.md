@@ -1,165 +1,126 @@
-# GoBacolod — Parallax & Scroll Motion Plan
+# GoBacolod — Parallax & Scroll Motion Plan (as built)
 
-**Working title:** _The Blueprint Breathes_  
-**Status:** Proposal — not implemented yet  
+**Working title:** _The Blueprint Breathes_
+**Status:** **Implemented — Tier 2 (Editorial Plus)**, 2026-12-23
 **Skill basis:** `.opencode/skills/parallax-scroll/` (installed from `Intense-Visions/harness-engineering`) + `frontend-design` + `DESIGN.md`
+**Research basis:** six parallel research passes (agent skills landscape, CSS Scroll-Driven Animations status, libraries/tooling, premium graphics, codebase audit, QA/accessibility) plus GoogleChrome `modern-web-guidance` scroll guides (reference only — not installed). No runtime dependencies were added.
 
-## 1. Why add motion at all?
+## 1. Why this motion exists
 
-The page already has a strong static identity: warm paper, navy ink, brand orange, sage, an editorial grid, and a hero built around a system blueprint. What it lacks is **spatial depth between sections**. Right now every scroll feels the same: content travels upward at exactly 1.0× scroll speed.
-
-The goal is not to make the site “animated.” The goal is to make it feel **constructed, layered, and quietly alive** — like a physical blueprint set with plates, index tabs, and annotations resting at different depths.
+The static site has a strong identity — warm paper, navy ink, brand orange, sage, editorial grid, and a hero built around a system blueprint. This layer adds **spatial depth between sections** without animating the page like a showcase. Native scrolling stays in charge; decorative layers drift a few pixels relative to each other; the real process rail draws as the reader reaches it.
 
 ### Motion thesis
 
-> **Native scrolling, quiet depth.** The reader always controls the pace. Decorative layers drift by a few pixels relative to each other, project plates behave like mounted prints, and the real five-step process draws itself as you reach it. Content never moves, fades in late, or waits for scroll.
+> **Native scrolling, quiet depth.** The reader always controls the pace. Decorative layers drift by small amounts relative to each other, project plates behave like mounted prints, and the five-step process draws itself as you scroll. Content never moves, fades in late, or waits for scroll.
 
-### Non-negotiables
+### Non-negotiables (all enforced in the implementation)
 
-- **No scroll hijacking.** No Lenis, no GSAP, no scroll snapping on the document, no custom wheel handling, no JS scroll listeners.
-- **No moving copy.** Headlines, paragraphs, navigation, tabs, form fields, buttons, and captions stay anchored to normal scroll. Only decorative layers and visual plates move.
-- **CSS-only progressive enhancement.** Use native `animation-timeline: view()` / named timelines inside `@supports (animation-timeline: view())`. Browsers without support — and every reduced-motion/touch context — see the complete static layout.
-- **No silent content.** Nothing starts at `opacity: 0` waiting to be scrolled into view. The page is complete before any motion runs.
-- **Animate `transform` and `opacity` only.** No layout properties, filters, `background-attachment: fixed`, or box-shadow animation.
-- **No new runtime dependencies.** No animation library, no extra fonts, no images generated just for motion.
-- **Motion is disabled on touch/coarse pointers and at ≤ 900px**, and whenever `prefers-reduced-motion: reduce` is set. On those devices the static composition is the final design.
-- **Contact and footer stay calm.** The final call to action should not compete with moving layers.
+- **No scroll hijacking.** No Lenis, GSAP, Motion, Rellax, Locomotive, smooth-scroll wrapper, document scroll snap, or JS scroll listeners.
+- **No moving copy.** Headlines, paragraphs, navigation, tabs, form fields, buttons, captions, and plate headers stay anchored to normal scroll. Only the supplied poster mark, framed screenshots, the ribbon strip, rail stroke, and three hero plates move.
+- **CSS-only progressive enhancement.** Every animation lives inside `@supports` + `@media` in `src/styles/parallax.css`. Unsupported browsers, reduced-motion users, touch/coarse pointers, and viewports ≤ 900px see the complete static composition.
+- **No silent content.** Nothing starts at `opacity: 0` waiting for scroll.
+- **Animate `transform` (and constant `scale` on clipped screenshots) only.** No layout properties, filters, `background-attachment: fixed`, or box-shadow animation. No `will-change`.
+- **No new runtime dependencies.** 0 KB JavaScript added.
+- **Contact and Footer stay static.**
+- **Calibrated distances and differentials stay in the restrained range** (≈ 0.2× scroll for the ribbon; small local plate drifts).
 
-## 2. Effect catalogue
+## 2. Effects as implemented
 
-Each effect below is listed with its layer, movement, scroll range, and reason to exist. Distances are deliberately small: the hero spans roughly 760–800px of scroll, so a 20–30px relative drift is visible as depth without becoming a ride.
+| # | Where | Timeline subject → animated element | Motion | Scroll range |
+|---|---|---|---|---|
+| 1 | **Hero blueprint exit** | `.hero__visual` → `.blueprint__panel`, `.blueprint__coords`, `.blueprint__tile` | Panel `0 → +22px`, coords `0 → +6px`, logo tile `0 → −18px` (`translateY`) | `exit 0% → exit 100%` of `.hero__visual` |
+| 2 | **Field-note ribbon** between Services and Industries | `.field-note-ribbon` (clipping band) → `.field-note-ribbon__track` | Track `0 → −4%` X of its own width (`translateX`) | `cover 0% → cover 100%` |
+| 3 | **Selected Work plates** (School ERP + Beehive) | Each `.project-visual__mat` → itself and its `.project-visual__viewport img` | Mat `+12px → −12px`; screenshot counter-drifts `−8px → +8px` with constant `scale: 1.06` inside the clipped viewport | `cover 10% → cover 90%` of each mat |
+| 4 | **Approach process rail** | `.process-rail` wrapper → `.process-rail__progress` | Orange stroke `scaleX(0 → 1)`, origin left, behind the numbered markers | `cover 15% → cover 75%` |
+| 5 | **About brand poster** | `.about__poster` → `.about__poster-mark` | Supplied logo mark `+10px → −10px`; map, coordinates, caption fixed | `cover 0% → cover 100%` |
 
-| # | Where | Layer(s) | Movement | Scroll range | Why it belongs |
-|---|---|---|---|---|---|
-| 1 | **Hero blueprint** (signature moment) | Ink system-map panel (far), sage coordinates plate (mid), paper logo tile (near) | Panel `+22px`, coordinates `+6px`, logo tile `−18px` on exit | Exit of `.hero__visual`: `exit 0% → exit 100%` | The three plates already overlap physically. Letting them separate slightly as the hero leaves turns the composition into a set of floating layers without touching the headline or buttons. |
-| 2 | **Transition: Services → Industries** | Full-bleed “field note” ribbon between sections | Track shifts horizontally from `0` to `−8%` of its own width | Ribbon’s `cover 0% → cover 100%` view range | Breaks the endless vertical rhythm with a slow horizontal counter-movement. Content is a decorative, repeated engineering-style index: `LOCAL ROOTS / DIGITAL REACH / SCHOOL SYSTEMS / BUSINESS SYSTEMS / WEB PLATFORMS / AUTOMATION / BACOLOD, PHILIPPINES`. |
-| 3 | **Selected work plates** | Project mat + image inside Beehive and School ERP plates | Mat drifts `+16px → −16px`; image is scaled `1.05` and counter-drifts `−10px → +10px` inside clipped mat | Each plate’s `cover 10% → cover 90%` view range | Makes the real screenshots feel mounted on plates at a different depth from their text columns. The counter-drift gives a tactile print-within-a-frame effect. Captions and text stay fixed. |
-| 4 | **Approach process rail** | Orange progress stroke over the faint base rail | `scaleX(0 → 1)`, origin left, desktop only | `.process-rail` `cover 15% → cover 75%` | This is the one section where sequence is literal. Drawing the rail as the reader scrolls reinforces “a clear way from problem to working software.” Step numbers/titles remain static; `03` stays the accent. |
-| 5 | **About brand poster** | Logo mark inside the sage blueprint panel | Logo mark drifts `+10px → −10px`; coordinates and caption fixed | `.about__poster` `cover 0% → cover 100%` | Gives the brand panel a subtle pulse of depth and echoes the hero tile without repeating the same trick at the same scale. |
-
-### Explicitly not doing
-
-- No reveal-on-scroll for every heading or card; the hero entrance remains the only orchestrated load moment.
-- No pinned full-page scenes, no sticky project stacking, no horizontal scroll sections, no scroll-scrubbed video.
-- No large zooms, rotation, blur, parallax on background images, or `background-attachment: fixed`.
-- No change to the Services tab interaction, mobile menu, form behavior, or anchor navigation.
-- No pointer parallax in Tier 1 or Tier 2.
-
-## 3. Tier options
-
-### Tier 1 — Quiet Depth
-Effects **1 + 3 + 4**.
-Hero blueprint layers, work plates, process rail fill. The most restrained option; adds depth to the three strongest moments and leaves everything else still.
-
-### Tier 2 — Editorial Plus _(recommended)_
-Effects **1 + 2 + 3 + 4 + 5**.
-Adds the horizontal field-note ribbon at the Services → Industries transition and the drifting logo mark in the About poster. Every major scroll zone now has a different kind of quiet motion — depth (hero), horizontal drift (transition), framed plates (work), progressive draw (process), and brand mark drift (about) — while Contact/Footer stay still.
-
-### Tier 3 — Studio Showcase
-Tier 2 **+ pointer-reactive hero depth**: on fine-pointer desktops only, the hero plates shift up to `±4px` toward the pointer (one `pointermove` listener batched with `requestAnimationFrame`, disabled for touch and reduced motion, cleaned up on unmount). Adds a small JS hook and one extra composited transform per layer. Only worth doing if Tier 2 still feels too still in real use.
-
-## 4. Technical design
-
-### New tokens (only when implementation starts)
+### Tokens (`src/styles/tokens.css`, mirrored in `DESIGN.md`)
 
 ```css
-:root {
-  --parallax-hero-far: 22px;      /* panel lags */
-  --parallax-hero-mid: 6px;       /* coordinates plate */
-  --parallax-hero-near: -18px;    /* logo tile leads */
-  --parallax-plate: 16px;         /* project mat drift, each direction */
-  --parallax-plate-image: 10px;   /* counter-drift inside the mat */
-  --parallax-poster: 10px;        /* About logo mark */
-  --parallax-ribbon-shift: -8%;   /* horizontal field-note track */
-  --parallax-plate-zoom: 1.05;    /* clipping headroom for the inner image */
-}
+--parallax-hero-far: 22px;
+--parallax-hero-mid: 6px;
+--parallax-hero-near: -18px;
+--parallax-plate: 12px;         /* retuned from 16px so the mat never touches the 16px caption gap */
+--parallax-plate-image: 8px;    /* retuned from 10px for clip headroom at 901–1024px */
+--parallax-plate-zoom: 1.06;    /* retuned from 1.05; scale stays constant */
+--parallax-poster: 10px;
+--parallax-ribbon-shift: -4%;   /* retuned from -8%: 4 repeated groups keep ~0.2× differential */
 ```
 
-No duration/easing tokens apply to scrubbed timelines — scroll position is the time source.
-
-### CSS architecture
-
-- A single `src/styles/parallax.css` imported after component styles, so motion rules stay easy to remove or audit.
-- Wrap every rule in:
+### Feature + preference gate
 
 ```css
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 901px) {
-    /* scroll-driven rules */
+    /* all view timelines + animations */
   }
 }
 ```
 
-- Hero layers use a named view timeline declared on `.hero__visual` so the panel, tile, and coordinates all scrub against the same exit range:
+- The `animation-range` clause screens out partial implementations; `animation-timeline` alone is weaker.
+- Every `animation` declaration is inside the gate. `global.css`'s reduced-motion rule (`animation-duration: 0.01ms !important`) does **not** neutralise a scroll timeline on its own, so the media query is the actual off switch.
+- `@media print` after the gate disables the animations and hides `.process-rail__progress`.
 
-```css
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 901px) {
-    .hero__visual { view-timeline: --hero-exit block; }
+## 3. Technical decisions & fixes vs the original proposal
 
-    .blueprint__panel,
-    .blueprint__coords,
-    .blueprint__tile {
-      animation: linear both;
-      animation-timeline: --hero-exit;
-      animation-range: exit 0% exit 100%;
-    }
+1. **Cross-browser animation syntax.** Each scroll animation uses a full shorthand with a non-zero duration: `animation: <name> 1ms linear both;`, then `animation-timeline` and `animation-range` **after** it (the `animation` shorthand resets `animation-timeline`/`animation-range`). Firefox requires a non-zero `animation-duration`; durations are ignored on linear scroll timelines.
+2. **Hero entrance preserved.** `.blueprint__tile` and `.blueprint__coords` already own `blueprint-block-in` fades (`Blueprint.css`). `parallax.css` composes them as paired animation lists:
+   `animation: blueprint-block-in 480ms 220ms var(--ease-out) both, parallax-hero-near 1ms linear both;`
+   `animation-timeline: auto, --hero-exit; animation-range: normal, exit 0% exit 100%;`
+   Keep the two entrance timings in `parallax.css` in sync with `Blueprint.css` if they change. `.blueprint__panel` has no entrance animation and takes the single scroll animation.
+3. **Overflow trap fixed.** `.approach` changed from `overflow: hidden` to `overflow: clip`; an `overflow: hidden` ancestor is a scroll container and would freeze the rail's view timeline. `.field-note-ribbon`, `.project-visual__mat`, `.project-visual__viewport`, and `.about__poster` also clip with `overflow: clip`.
+4. **Named timelines only inside their own subtrees.** `--hero-exit`, `--field-note-ribbon`, `--plate-school-erp`, `--plate-beehive`, `--process`, `--poster`. The animated elements are the subjects themselves or descendants; no reliance on global or hoisted timeline lookup, and `timeline-scope` is not used. The ribbon track, poster mark, and plate screenshots never use anonymous `view()` from inside a clipping wrapper.
+5. **Valid process-rail markup.** `.process-rail` is a `<div>` wrapper holding the `<span class="process-rail__progress" aria-hidden="true">` and `<ol class="process-rail__list">`. The progress span's static base is `display: none`; the gate sets `display: block` and animates `scaleX`. It paints above the base `::before` rail and below the step markers (which are later in DOM order). The vertical rail at ≤ 860px and widths 861–900px remain unchanged.
+6. **Work plates clip and drift safely.** `.project-visual__mat` carries the timeline and the ±12px drift. Inside it, `.project-visual__viewport` owns the 1px border, radius, aspect-ratio, and `overflow: clip`; the `img` fills it, counter-drifts ±8px, and gets `scale: 1.06` only in motion mode. Caption sits outside the mat with `margin-top: var(--space-s)` (16px), leaving 4px clearance at the +12px extreme. Plate headers are static, outside the moving mat.
+7. **Ribbon width safety.** `FieldNoteRibbon` repeats the seven-phrase list four times (`groupCount = 4`) with `width: max-content`; at −4% shift the track still covers 2560px+ viewports with no gap. The band has `aria-hidden="true"`; the phrase list lives in `fieldNotes` in `src/data/site.ts`. Copy approved 2026-12-23: `Local roots / Digital reach / School systems / Business systems / Web platforms / Automation / Bacolod, Philippines`; placement approved between Services and Industries.
+8. **Import order.** `src/main.tsx` imports `./styles/parallax.css` after `App`, so it lands after component CSS (including `Blueprint.css`) in the production bundle. Verified in the built stylesheet.
+9. **Reduced motion / touch / mobile.** On reduce, touch/coarse pointers, ≤ 900px, and unsupported browsers: no timeline names are applied, no parallax animation exists, the progress stroke stays `display: none`, and the ribbon is a static clipped strip. Pre-existing one-shot load animations (hero, blueprint, service panel, mobile menu) still run under `no-preference` on touch as before. That is expected.
 
-    .blueprint__panel { animation-name: parallax-hero-far; }
-    .blueprint__coords { animation-name: parallax-hero-mid; }
-    .blueprint__tile { animation-name: parallax-hero-near; }
-  }
-}
+## 4. Browser support & performance (Dec 2026)
 
-@keyframes parallax-hero-far { to { transform: translateY(var(--parallax-hero-far)); } }
-@keyframes parallax-hero-mid { to { transform: translateY(var(--parallax-hero-mid)); } }
-@keyframes parallax-hero-near { to { transform: translateY(var(--parallax-hero-near)); } }
-```
+- **Baseline newly available 27 Oct 2026:** Chrome/Edge 115+, Safari 26.0+, Firefox 159+. Older browsers keep the static design — no polyfill (the flackr polyfill is a main-thread JS scroll listener).
+- **Engine threading:** Chrome/Edge composite eligible scroll-driven transform/opacity animations; Firefox 159 composites `scroll()` but runs `view()` timelines on the main thread; Safari 26.0–26.3 ran on the main thread, Safari 26.4+ adds threaded scroll-driven animations. Do not assume compositor-thread everywhere; verify with DevTools rather than promising numbers.
+- **Layer budget:** hero ≤ 3 layers; work plates mat + image (2) per visible plate; ribbon/rail/poster 1 each. No `will-change`; layers are promoted for active animation ranges only.
+- **Effect set:** 6 timeline subjects, 10 animated elements; small and comfortably within budget. No JS scroll polling, no loops, no animated filters.
 
-- The hero load animation currently fades the blueprint groups in via opacity only; the new transforms target the same elements after load and do not conflict with the entrance. If any transform is added to the load animation, move the scroll transform to an inner wrapper.
-- **Work plates:** wrap the mat as `.project-visual__mat` with a view timeline; the mat gets `parallax-plate-mat` and the `img` gets `parallax-plate-img` using the same timeline. Ensure `overflow: hidden` on the mat and `scale: var(--parallax-plate-zoom)` as the image's base transform; keyframes move between `+var(--parallax-plate-image)` and `−var(--parallax-plate-image)`.
-- **Process rail:** add `<span className="process-rail__progress" aria-hidden="true" />` directly after the heading inside `.process-rail`, before the steps. Position it over the existing 1px rail; color `var(--accent)`; `transform-origin: left center`; animate `scaleX(0) → scaleX(1)`. Hidden below 861px.
-- **Field-note ribbon:** new presentational component `FieldNoteRibbon` placed between `</Services>` and `<Industries>` in `App.tsx`; duplicate the phrase list at least twice; `aria-hidden="true"`; `overflow: hidden`; track `white-space: nowrap; width: max-content`; animate `translateX(0) → translateX(var(--parallax-ribbon-shift))`. Use a solid paper band with top/bottom hairlines and small brand-orange square separators. Under reduced motion/touch the ribbon is static and clipped cleanly.
-- **About mark:** `.about__poster` declares a view timeline; `.about__poster-mark` animates `translateY(+10px → −10px)` across its cover range. Coordinates and caption do not move.
-- **Reduced motion / fallback:** no `opacity: 0` states are introduced, so the fallback is already the final visual. A final `@media (prefers-reduced-motion: reduce)` block is not strictly required for static keyframes, but computed styles must be verified to report `animation-name: none`.
-- **No JS scroll code** for Tiers 1–2. Tier 3's pointer hook lives in `src/hooks/usePointerParallax.ts` and only runs when all media conditions match.
+## 5. Accessibility
 
-### Layer and paint budget
+- **WCAG 2.2 SC 2.3.3 Animation from Interactions (AAA):** scroll-linked parallax is non-essential motion triggered by interaction. Honouring `prefers-reduced-motion` via CSS satisfies the requirement (WAI sufficient technique C39); the gated CSS removes all parallax before it starts and restores the static design. No site-level toggle is required for conformance and none was added (keeps the layer JS-free).
+- **SC 2.2.2 Pause, Stop, Hide (A):** not triggered — nothing auto-plays, loops, or keeps moving after scroll stops; each effect is a pure function of scroll position and stops at its range ends.
+- **Reading order, focus order, and content:** unchanged. The ribbon is `aria-hidden="true"`; the progress span is `aria-hidden="true"`; the poster keeps its single `role="img"` + `aria-label`; the blueprint keeps its `role="img"` + `aria-label`; project links, tabs, form fields, and headings remain in normal flow and are never covered by a moving layer.
+- **No information is conveyed only by motion**; captions, coordinates, step numbers, and text stay visible in the static design.
+- **Vestibular safety:** small translations, no rotation or zoom, no full-viewport moving backgrounds, no animated blur/opacity, copy static, touch/reduced motion static. The ribbon is the only horizontal movement; its travel was reduced from −8% to −4% (≈ 0.2× scroll with four repeated groups) after QA review flagged the stronger differential.
 
-| Moment | Max active composited layers | Notes |
-|---|---|---|
-| Hero exit | 3 | Panel, coordinates plate, logo tile. Wires/grid stay inside the panel. |
-| Field-note ribbon | 1 | Transform track only. |
-| Work in view | 2–4 | Mat + image for each visible plate; only one plate typically in view at a time. |
-| Approach rail | 1 | scaleX transform on a 1–2px bar. |
-| About poster | 1 | Logo mark only. |
+## 6. Rejected alternatives
 
-No `will-change` declarations are added up front. No element animates paint-triggering properties.
+- **Libraries:** GSAP + ScrollTrigger is free for commercial use since v3.13 (proprietary no-charge license, ≈ 45 KB gzip) but unnecessary for small CSS translations and against the no-dependency rule. Lenis, Locomotive Scroll, Motion scroll APIs, Rellax, AOS, ScrollReveal, Theatre.js, anime.js and Swiper were rejected for scroll takeover, scroll listeners, reveal-hiding patterns, licensing traps, or maintenance status.
+- **Rive / Lottie / Spline / three.js:** runtime weight (≈ 30 KB to > 1 MB+gzip or WASM), licensing/watermark changes (Rive paid-export splash Dec 2026; Spline watermarks; LottieFiles plan traps), and mismatch with the print-like blueprint direction.
+- **Tier 3 pointer depth:** deferred. If approved later, add `src/hooks/usePointerParallax.ts`: one passive `pointermove` listener on `.hero`, rAF-batched, writes unitless `--pointer-x/y` on the hero element; CSS applies the separate `translate` property on `.blueprint__panel/coords/tile` (composes with the scroll-animated `transform`); same media gate; reset on leave/blur/media change/unmount; no React state per pointer event.
+- **Page reading-progress bar (`scroll(root block)`)**, sticky scenes, horizontal scroll sections, SVG scroll stroke-draw (paint, not composited), and reveal-on-scroll animations: not part of this plan.
 
-## 5. Implementation sequence (when approved)
+## 7. Verification
 
-1. Add parallax tokens to `src/styles/tokens.css` and `DESIGN.md`.
-2. Add presentational hooks only: `process-rail__progress` span; `FieldNoteRibbon` component between Services and Industries.
-3. Create `src/styles/parallax.css`; import it last in `src/main.tsx`.
-4. Implement Tier 1 (hero, work plates, rail fill). Verify before adding anything else.
-5. Add Tier 2 (ribbon, About mark). Only if Tier 2 is approved.
-6. Consider Tier 3 separately after a real-device review.
-7. Update `docs/PARALLAX_PLAN.md` status, `README.md`, and `DESIGN.md` motion notes.
+- **Automated harness:** `%TEMP%\opencode\parallax-qa-v2.mjs` (built from the research QA harness; borrows Playwright from `C:\Users\parus\Desktop\AIMS` — not a project dependency). Phase 1 run: **151 passed, 0 failed**; 50 informational warnings only (`animation-duration` computes to `0.001s` because of the 1ms Firefox-safe duration — expected).
+- **Modes covered:** fine-pointer motion at 1440, 1100, 1024, 901 and 200% zoom on 1920 (960 CSS px); reduced motion at 1440/1100/1024/901; touch/coarse at 1440/1024; heights 900/768/390/360; 400% zoom on 1440 (360 CSS px). Checks include: timeline subject binding, linear progress → transform match (with tolerance), plate image effective scale 1.06, rail stroke hidden in static modes, `scrollWidth === clientWidth` at sampled scroll positions, `scrollHeight` identical across motion/reduced/touch at equal widths, focusable set unchanged, keyboard/anchor checks.
+- **Gotchas for future testers:** do not simulate fallback with only `animation-timeline: none !important` (the animation falls onto the document timeline and jumps to its end keyframe). Use `animation: none !important` + `view-timeline: none !important` on targets or a truly unsupported engine. Do not pass `animations: 'disabled'` to Playwright screenshots (it neutralises view-timeline animations). Use `scrollTo({ behavior: 'instant' })` and wait two `requestAnimationFrame`s because `html { scroll-behavior: smooth }` and lazy timeline updates.
+- **Manual checks still recommended:** Firefox 159 and Safari 26 real-device/macOS passes (not installed locally); print PDF (`page.pdf()`) shows static state with no progress stroke; headed Chrome Performance/Layers trace at 4× CPU throttle; full-page visual review at 1440 / 1100 / 1024 / 768 / 390 / 360; taste check of the ribbon in motion.
 
-## 6. Verification checklist
+## 8. Files
 
-- **Static fallback:** with `animation-timeline` unsupported (simulate by disabling the rules) and with `prefers-reduced-motion: reduce`, the layout matches the resting design exactly; no content is missing or shifted.
-- **Touch/mobile:** at 390, 360, 768, and 1024 (coarse pointer), no scroll-linked animation is active; computed `animation-name` is `none`.
-- **Desktop (fine pointer, motion allowed):** verify at 1440 with slow scroll, fast flick, reverse scroll, and anchor jumps. The hero copy/buttons, project copy/links, process text, and About copy remain anchored and readable at every scroll position.
-- **No edge exposure:** inspect project images at the start/end of their view ranges; the 1.05 scale and ±10px counter-drift must never reveal white or clipped borders inside the mat.
-- **No layout shift:** page `scrollHeight` is unchanged between static and motion modes; `scrollWidth === clientWidth` at 1440, 1100, 1024, 768, 390, 360.
-- **Keyboard and screen readers:** reading order, tab order, and accessible names are unchanged; scroll-linked layers are decorative or already labeled; the ribbon is `aria-hidden`.
-- **Performance:** DevTools Performance recording during a full-page scroll shows no long tasks from animation code, no layout/paint storms; only transform/opacity animations are listed. Check on a mid-range laptop or throttled CPU.
-- **Browsers:** Chromium (primary check), Safari (scroll-driven support), Firefox (graceful static fallback unless supported). No browser shows broken positions or missing content.
-- **Taste check:** watch one full scroll without analyzing pixels. If an effect pulls attention away from the content, reduce the distance or remove that effect.
+- `src/styles/parallax.css` — gated scroll-linked animations + keyframes + print neutraliser
+- `src/styles/tokens.css` + `DESIGN.md` — parallax tokens & motion notes
+- `src/styles/global.css` — static paper grain (`--paper-grain` from `src/assets/textures/paper-grain.svg`)
+- `src/components/FieldNoteRibbon.tsx` / `.css` — new decorative ribbon; rendered in `App.tsx` between Services and Industries
+- `src/components/Approach.tsx` / `.css` — rail wrapper, `.process-rail__list`, `.process-rail__progress`
+- `src/components/Work.tsx` / `.css` — `.project-visual__viewport`, clip/scale-ready image framing, caption spacing
+- `src/components/About.tsx` / `.css` — poster clip; Survey Sheet graphics (see `docs/PREMIUM_GRAPHICS.md`)
+- `src/components/Blueprint.tsx` / `.css` — System Atlas SVG; retains `.blueprint__panel/coords/tile` hooks & load keys
+- `src/main.tsx` — `parallax.css` imported after `App`
+- `docs/PREMIUM_GRAPHICS.md` — Drawing Set direction, assets, sources, verification
 
-## 7. Open decisions
+## 9. Owner decisions recorded (2026-12-23)
 
-1. **Tier:** Tier 1 (Quiet Depth), Tier 2 (Editorial Plus, recommended), or Tier 3 (Studio Showcase)?
-2. **Ribbon copy:** confirm or edit the proposed phrases before adding the field-note ribbon (Tier 2): `LOCAL ROOTS / DIGITAL REACH / SCHOOL SYSTEMS / BUSINESS SYSTEMS / WEB PLATFORMS / AUTOMATION / BACOLOD, PHILIPPINES`.
-3. **Ribbon placement:** between Services and Industries (recommended; creates a visual pause before the sage band) or inside the top of the Industries section.
+1. **Tier:** Tier 2 — Editorial Plus (all five effects). Tier 3 pointer depth deferred.
+2. **Ribbon copy:** approved as listed in §3.7; placement between Services and Industries.
+3. **Premium graphics:** Full Drawing Set approved.
+4. **Skills:** keep the two installed skills; borrow GoogleChrome `modern-web-guidance` scroll guidance as reference only (no new skill installed).

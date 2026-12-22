@@ -1,18 +1,58 @@
 ﻿import logoMarkSrc from '../assets/brand/gobacolod-mark.png'
-import { principles } from '../data/site'
+import { principles, site } from '../data/site'
+import { AboutLocator } from './AboutLocator'
 import './About.css'
 
 function BrandPoster() {
+  const { lat, lng } = site.coordinates
+
   return (
     <div
       className="about__poster"
       role="img"
-      aria-label="GoBacolod logo mark on a sage blueprint panel with coordinates for Bacolod, Philippines: 10.6765 degrees north, 122.9509 degrees east."
+      aria-label={`Survey sheet poster: the GoBacolod logo mark beside a locator map of Negros Island, Philippines, with a crosshair at Bacolod, ${lat}, ${lng}.`}
     >
+      <span className="about__poster-crops" aria-hidden="true" />
+
       <div className="about__poster-coords" aria-hidden="true">
-        <span>10.6765° N</span>
-        <span>122.9509° E</span>
+        <span>{lat}</span>
+        <span>{lng}</span>
       </div>
+
+      <div className="about__poster-plate" aria-hidden="true">
+        <span className="about__poster-sheet">Survey sheet</span>
+        <span className="about__poster-code">
+          GB–A / 01
+          <svg
+            className="about__poster-reg"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle
+              className="about__poster-reg-ghost"
+              cx="11.4"
+              cy="11.4"
+              r="6.1"
+              vectorEffect="non-scaling-stroke"
+            />
+            <circle
+              className="about__poster-reg-ring"
+              cx="10"
+              cy="10"
+              r="6.1"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              className="about__poster-reg-ticks"
+              d="M10 1.6v3.6M10 14.8v3.6M1.6 10h3.6M14.8 10h3.6"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        </span>
+      </div>
+
+      <AboutLocator />
 
       <img
         className="about__poster-mark"
@@ -24,6 +64,9 @@ function BrandPoster() {
         aria-hidden="true"
       />
 
+      <p className="about__poster-note" aria-hidden="true">
+        Locator — not for navigation
+      </p>
       <p className="about__poster-caption mono-label" aria-hidden="true">
         Bacolod, Philippines
       </p>

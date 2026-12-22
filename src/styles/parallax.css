@@ -1,0 +1,216 @@
+/*
+ * GoBacolod — scroll-linked motion (docs/PARALLAX_PLAN.md)
+ *
+ * CSS-only progressive enhancement. Native scrolling is the timeline; no
+ * JavaScript listeners, libraries, sticky scenes, or moving copy. Every
+ * animation is declared inside the feature + preference gate below, so
+ * reduced-motion users, touch/coarse pointers, narrow viewports, and browsers
+ * without scroll-driven animation support see the complete static design.
+ *
+ * Import this file last in src/main.tsx so the scroll animations compose with
+ * the entrance choreography in Blueprint.css.
+ */
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 901px) {
+    /* 1 — Hero plate separation on exit. The coords plate and logo tile keep
+       their staggered load fades via a paired animation list; the panel has no
+       entrance animation of its own. */
+    .hero__visual {
+      view-timeline: --hero-exit block;
+    }
+
+    .blueprint__panel {
+      animation: parallax-hero-far 1ms linear both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .blueprint__coords {
+      animation:
+        blueprint-block-in 480ms 300ms var(--ease-out) both,
+        parallax-hero-mid 1ms linear both;
+      animation-timeline: auto, --hero-exit;
+      animation-range: normal, exit 0% exit 100%;
+    }
+
+    .blueprint__tile {
+      animation:
+        blueprint-block-in 480ms 220ms var(--ease-out) both,
+        parallax-hero-near 1ms linear both;
+      animation-timeline: auto, --hero-exit;
+      animation-range: normal, exit 0% exit 100%;
+    }
+
+    /* 2 — Field-note ribbon between Services and Industries. The timeline is
+       declared on the clipping band; the track moves with cover progress. */
+    .field-note-ribbon {
+      view-timeline: --field-note-ribbon block;
+    }
+
+    .field-note-ribbon__track {
+      animation: parallax-ribbon 1ms linear both;
+      animation-timeline: --field-note-ribbon;
+      animation-range: cover 0% cover 100%;
+    }
+
+    /* 3 — Selected work plates. Each mat owns its timeline; the image inside
+       the clipped viewport counter-drifts while keeping its 1.06 scale. */
+    .project-visual--school-erp .project-visual__mat {
+      view-timeline: --plate-school-erp block;
+    }
+
+    .project-visual--school-erp .project-visual__mat {
+      animation: parallax-plate-mat 1ms linear both;
+      animation-timeline: --plate-school-erp;
+      animation-range: cover 10% cover 90%;
+    }
+
+    .project-visual--school-erp .project-visual__viewport img {
+      scale: var(--parallax-plate-zoom);
+      animation: parallax-plate-img 1ms linear both;
+      animation-timeline: --plate-school-erp;
+      animation-range: cover 10% cover 90%;
+    }
+
+    .project-visual--beehive .project-visual__mat {
+      view-timeline: --plate-beehive block;
+    }
+
+    .project-visual--beehive .project-visual__mat {
+      animation: parallax-plate-mat 1ms linear both;
+      animation-timeline: --plate-beehive;
+      animation-range: cover 10% cover 90%;
+    }
+
+    .project-visual--beehive .project-visual__viewport img {
+      scale: var(--parallax-plate-zoom);
+      animation: parallax-plate-img 1ms linear both;
+      animation-timeline: --plate-beehive;
+      animation-range: cover 10% cover 90%;
+    }
+
+    /* 4 — Approach process rail. The base rail stays faint; the orange stroke
+       draws from left to right behind the numbered markers. */
+    .process-rail {
+      view-timeline: --process block;
+    }
+
+    .process-rail__progress {
+      display: block;
+      animation: parallax-rail 1ms linear both;
+      animation-timeline: --process;
+      animation-range: cover 15% cover 75%;
+    }
+
+    /* 5 — About brand poster. Only the supplied logo mark drifts; the survey
+       geometry, coordinates, and caption stay fixed. */
+    .about__poster {
+      view-timeline: --poster block;
+    }
+
+    .about__poster-mark {
+      animation: parallax-poster 1ms linear both;
+      animation-timeline: --poster;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes parallax-hero-far {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(var(--parallax-hero-far));
+  }
+}
+
+@keyframes parallax-hero-mid {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(var(--parallax-hero-mid));
+  }
+}
+
+@keyframes parallax-hero-near {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(var(--parallax-hero-near));
+  }
+}
+
+@keyframes parallax-ribbon {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(var(--parallax-ribbon-shift));
+  }
+}
+
+@keyframes parallax-plate-mat {
+  from {
+    transform: translateY(var(--parallax-plate));
+  }
+
+  to {
+    transform: translateY(calc(var(--parallax-plate) * -1));
+  }
+}
+
+@keyframes parallax-plate-img {
+  from {
+    transform: translateY(calc(var(--parallax-plate-image) * -1));
+  }
+
+  to {
+    transform: translateY(var(--parallax-plate-image));
+  }
+}
+
+@keyframes parallax-rail {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes parallax-poster {
+  from {
+    transform: translateY(var(--parallax-poster));
+  }
+
+  to {
+    transform: translateY(calc(var(--parallax-poster) * -1));
+  }
+}
+
+/* Printing inherits fine-pointer media in some engines; print the static
+   sheet: no scroll-driven transforms, no progress stroke. */
+@media print {
+  .blueprint__panel,
+  .blueprint__coords,
+  .blueprint__tile,
+  .field-note-ribbon__track,
+  .project-visual__mat,
+  .project-visual__viewport img,
+  .about__poster-mark {
+    animation: none !important;
+  }
+
+  .process-rail__progress {
+    display: none !important;
+  }
+}

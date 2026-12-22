@@ -6,18 +6,26 @@ import './Work.css'
 
 const totalProjects = String(projects.length).padStart(2, '0')
 
-function ProjectVisual({ project }: { project: Project }) {
+function ProjectVisual({ project, plateRole }: { project: Project; plateRole: string }) {
   return (
     <figure className={`project-visual project-visual--${project.id}`}>
+      <div className="project-visual__plate-header">
+        <span>
+          Plate {project.index} / {plateRole}
+        </span>
+        <span>GB–W–{project.index}</span>
+      </div>
       <div className="project-visual__mat">
-        <img
-          src={project.image}
-          alt={project.imageAlt}
-          width={1440}
-          height={900}
-          loading="lazy"
-          decoding="async"
-        />
+        <div className="project-visual__viewport">
+          <img
+            src={project.image}
+            alt={project.imageAlt}
+            width={1440}
+            height={900}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       </div>
       <figcaption className="project-visual__caption">
         <span>{project.caption}</span>
@@ -54,8 +62,11 @@ function ProjectDetails({ project }: { project: Project }) {
 
       {project.modules && project.modules.length > 0 ? (
         <ul className="work__modules" aria-label={`${project.title} modules`}>
-          {project.modules.map((module) => (
+          {project.modules.map((module, index) => (
             <li key={module.name}>
+              <span className="work__module-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
               <span className="work__module-name">{module.name}</span>
               <span className="work__module-role">{module.role}</span>
             </li>
@@ -75,10 +86,13 @@ function ProjectDetails({ project }: { project: Project }) {
       </div>
 
       {project.status && (
-        <p className="work__status">
-          <span className="work__status-mark" aria-hidden="true" />
-          {project.status}
-        </p>
+        <div className="work__status">
+          <div className="work__status-head">
+            <span className="work__status-mark" aria-hidden="true" />
+            <span className="mono-label work__status-label">Status</span>
+          </div>
+          <p className="work__status-text">{project.status}</p>
+        </div>
       )}
 
       {hasActions && (
@@ -115,7 +129,7 @@ export function Work() {
 
         <article className="work-feature" aria-labelledby="project-school-erp-title">
           <div className="work-feature__visual">
-            <ProjectVisual project={featuredProject} />
+            <ProjectVisual project={featuredProject} plateRole="Featured build" />
           </div>
 
           <div className="work-feature__content">
@@ -136,7 +150,7 @@ export function Work() {
               aria-labelledby={`project-${project.id}-title`}
             >
               <div className="work-item__visual">
-                <ProjectVisual project={project} />
+                <ProjectVisual project={project} plateRole="Selected build" />
               </div>
 
               <div className="work-item__content">

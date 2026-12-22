@@ -5,9 +5,10 @@
 1. Read `DESIGN.md` in full. It is the visual source of truth: palette, brand assets, type scale, spacing, layout, section plans, and content rules.
 2. Read the existing code and component CSS before editing. Match the established naming and token usage.
 3. Use the `frontend-design` skill in `.opencode/skills/frontend-design/SKILL.md` for landing-page and UI work. Load it with `@frontend-design` or read it directly.
-4. For parallax, scroll-linked motion, sticky sections, or scroll-triggered reveals, also read `.opencode/skills/parallax-scroll/SKILL.md` and `PROJECT-NOTES.md`, and follow `docs/PARALLAX_PLAN.md`. Do not invent scroll effects outside that plan.
-5. Do not add a project to Selected Work unless the owner has explicitly approved it for this website. Public or private GitHub repositories are not automatically portfolio items. Do not re-add removed projects without owner approval.
-6. Never fabricate company information, clients, testimonials, project results, statistics, rollout status, response times, or social accounts. The School ERP Suite is **intended for rollout** at Hinigaran National High School and Pulupandan National High School — do not claim it is live there.
+4. For parallax, scroll-linked motion, sticky sections, or scroll-triggered reveals, also read `.opencode/skills/parallax-scroll/SKILL.md` and `PROJECT-NOTES.md`, and follow `docs/PARALLAX_PLAN.md` (as built). Do not invent scroll effects outside that plan.
+5. For print/drafting graphics, plate furniture, grain, schematic figures, or other premium graphics work, follow the “Print finish & drafting furniture” rules in `DESIGN.md` and `docs/PREMIUM_GRAPHICS.md`. Keep tokens in `src/styles/tokens.css`.
+6. Do not add a project to Selected Work unless the owner has explicitly approved it for this website. Public or private GitHub repositories are not automatically portfolio items. Do not re-add removed projects without owner approval.
+7. Never fabricate company information, clients, testimonials, project results, statistics, rollout status, response times, or social accounts. The School ERP Suite is **intended for rollout** at Hinigaran National High School and Pulupandan National High School — do not claim it is live there.
 
 ## Design rules
 
@@ -17,7 +18,7 @@
 - Brand logo: use the supplied artwork assets in `src/assets/brand/` (full-color on paper, light variants on navy). Do not redraw the mark, substitute a live-text wordmark, recolor it, or wrap it in a background box.
 - One radius token (`--radius: 4px`). No large rounded cards, pill buttons, glassmorphism, gradient blobs, glowing effects, or soft drop shadows.
 - Do not add generic AI landing-page patterns: repeated three-column feature cards, all-caps eyebrows above every section, middle-dot metadata lines, arrows on every link, or fade-up scroll reveals on every section.
-- Keep motion restrained. The hero load sequence is the one orchestrated load moment. Hover/active/focus responses and the service panel transition are welcome. Scroll-linked parallax is planned in `docs/PARALLAX_PLAN.md` and must remain CSS-only progressive enhancement (no Lenis, GSAP, or JS scroll listeners), disabled on touch and `prefers-reduced-motion`. Respect `prefers-reduced-motion` everywhere.
+- Keep motion restrained. The hero load sequence is the one orchestrated load moment. Hover/active/focus responses and the service panel transition are welcome. Scroll-linked parallax is implemented (Tier 2, `src/styles/parallax.css`) and governed by `docs/PARALLAX_PLAN.md`; it must remain CSS-only progressive enhancement (no Lenis, GSAP, or JS scroll listeners), disabled on touch and `prefers-reduced-motion`, and never moved onto copy, Contact, or Footer. Respect `prefers-reduced-motion` everywhere.
 - Mobile and tablet layouts are first-class. Verify at 1440px, 1100px, 1024px, 768px, 390px, and 360px.
 
 ## Content rules

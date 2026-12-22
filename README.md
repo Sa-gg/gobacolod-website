@@ -33,10 +33,11 @@ Other scripts: `npm run build`, `npm run typecheck`, `npm run lint`.
 | [`.opencode/skills/README.md`](.opencode/skills/README.md) | Installed OpenCode skills and when to combine them |
 | [`.opencode/skills/frontend-design/SKILL.md`](.opencode/skills/frontend-design/SKILL.md) | Anthropic Frontend Design skill (`@frontend-design`); license in the same folder |
 | [`.opencode/skills/parallax-scroll/SKILL.md`](.opencode/skills/parallax-scroll/SKILL.md) | Parallax & scroll effects skill from `Intense-Visions/harness-engineering`; local project notes in `PROJECT-NOTES.md`, source/license in `SOURCE.md` + `LICENSE.txt` |
-| [`docs/PARALLAX_PLAN.md`](docs/PARALLAX_PLAN.md) | Proposal for restrained, CSS-only scroll motion (not implemented yet) |
+| [`docs/PARALLAX_PLAN.md`](docs/PARALLAX_PLAN.md) | As-built plan + verification notes for the five CSS-only scroll-linked parallax effects (Tier 2, implemented) |
+| [`docs/PREMIUM_GRAPHICS.md`](docs/PREMIUM_GRAPHICS.md) | “The Drawing Set” premium graphics direction: System Atlas, service schematics, survey sheet locator, drafting furniture, asset provenance |
 | [`docs/CONTACT_FORM.md`](docs/CONTACT_FORM.md) | Current contact-form behavior and backend integration requirements |
 
-Design direction in one line: **warm paper, deep navy ink, brand orange, sage and stone; Space Grotesk / Inter / IBM Plex Mono; the supplied GoBacolod pin mark and wordmark; editorial 12-column layouts; a hero built around an original system-map composition; no SaaS card grids, fake dashboards, or generic gradients.**
+Design direction in one line: **Civic Modernist Blueprint as a drawing set on warm paper — deep navy ink, brand orange used sparingly, sage and stone, Space Grotesk / Inter / IBM Plex Mono, the supplied GoBacolod pin mark and wordmark, an engraved System Atlas hero, factual schematic plates, a Negros Island survey locator, real product screenshots on mounted mats, and restrained CSS-only scroll parallax; no SaaS card grids, fake dashboards, or generic gradients.**
 
 ## Project structure
 
@@ -51,19 +52,22 @@ gobacolod/
 ├── DESIGN.md
 ├── docs/
 │   ├── CONTACT_FORM.md              # Form behavior + backend integration requirements
-│   └── PARALLAX_PLAN.md             # Parallax & scroll motion proposal
+│   ├── PARALLAX_PLAN.md             # As-built parallax & scroll motion plan + QA notes
+│   └── PREMIUM_GRAPHICS.md          # Drawing Set graphics direction, sources, verification
 ├── public/                          # favicon.png, app icons, manifest, OG image, robots, sitemap
 ├── src/
 │   ├── assets/
 │   │   ├── brand/                   # supplied logo artwork → transparent mark/wordmark PNGs
 │   │   ├── fonts/                   # self-hosted Latin WOFF2 files + OFL licenses
+│   │   ├── textures/                # static paper-grain.svg + ink-grain.svg tiles
 │   │   └── work/                    # real project screenshots (School ERP login, Beehive POS)
-│   ├── components/                  # Header, Hero, Blueprint, Services, Industries, Work,
-│   │                                # Approach, About, Contact, Footer, Logo, Icons
-│   ├── data/site.ts                 # all copy/content, links, services, projects, process
+│   ├── components/                  # Header, Hero, Blueprint, Services, ServiceSchematic,
+│   │                                # FieldNoteRibbon, Industries, Work, Approach, About,
+│   │                                # AboutLocator, Contact, Footer, Logo, Icons
+│   ├── data/site.ts                 # all copy/content, links, services, projects, process, fieldNotes
 │   ├── hooks/useBacolodTime.ts      # live Asia/Manila clock
 │   ├── lib/mailto.ts                # project-brief → mailto URL helper
-│   ├── styles/                      # fonts.css, tokens.css, global.css
+│   ├── styles/                      # fonts.css, tokens.css, global.css, parallax.css
 │   ├── App.tsx
 │   └── main.tsx
 ├── index.html                       # metadata, Open Graph, JSON-LD
@@ -91,6 +95,7 @@ All main content lives in [`src/data/site.ts`](src/data/site.ts):
 - `sectors` — businesses, education, NGOs, public sector
 - `processSteps` — the five-step approach
 - `principles` — About section principles
+- `fieldNotes` — approved phrases repeated in the decorative ribbon between Services and Industries
 - `projects` — Selected Work entries approved by the owner. `projects[0]` renders as the featured build; later entries render in the alternating rows below. Modules use `name` + `role`; `status` renders as a rollout note; `liveUrl` / `sourceUrl` are optional.
 - `site` — contact email, social links, coordinates
 
@@ -118,14 +123,39 @@ Rules:
 
 ## Parallax and scroll motion
 
-A parallax/scroll-motion proposal is documented in [`docs/PARALLAX_PLAN.md`](docs/PARALLAX_PLAN.md). It is **not implemented yet**. The installed `parallax-scroll` skill (see [`.opencode/skills/parallax-scroll/`](.opencode/skills/parallax-scroll/)) governs planning and review:
+The approved **Tier 2 — Editorial Plus** plan is implemented in [`src/styles/parallax.css`](src/styles/parallax.css) and documented as-built in [`docs/PARALLAX_PLAN.md`](docs/PARALLAX_PLAN.md). It adds five restrained, CSS-only effects with zero JavaScript scroll listeners:
 
-- native scroll only; no Lenis/GSAP/scrolljacking
-- CSS scroll-driven timelines (`animation-timeline`) as progressive enhancement
-- transform/opacity only; disabled on touch/coarse pointers, ≤900px, and reduced motion
-- moving copy is off-limits; contact and footer stay calm
+1. Hero blueprint plates separate slightly as the hero exits (panel +22px, coordinates +6px, logo tile −18px).
+2. A full-bleed field-note ribbon between Services and Industries drifts horizontally (−4% of its track) as it crosses the viewport.
+3. Selected Work mats drift ±12px while their clipped screenshots counter-drift ±8px at a constant `scale(1.06)`.
+4. The Approach process rail draws an orange progress stroke (`scaleX(0 → 1)`) behind the existing step markers.
+5. The About poster's supplied logo mark drifts ±10px inside the Survey Sheet; the map, coordinates, and caption stay fixed.
 
-After approval of a tier in the plan, implement it and update `DESIGN.md`, `README.md`, and the plan status.
+How it stays safe and restrained:
+
+- **Native scroll only** — no Lenis, GSAP, Motion, scrolljacking, pinned scenes, or JS scroll listeners. **0 KB JS** added for motion.
+- All rules live inside `@supports ((animation-timeline: view()) and (animation-range: entry))` and `(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 901px)`.
+- **Transform-only** (plus the constant screenshot scale); no layout/paint properties, no `will-change`, no loops, no scroll-reveal hiding.
+- Copy, captions, navigation, tabs, forms, Contact, and Footer stay static. Decorative layers are `aria-hidden`; the supplied logo mark and real screenshots are untouched.
+- On touch/coarse pointers, ≤ 900px, reduced motion, and browsers without scroll-driven animation support, the complete static design is shown. `@media print` disables the motion and hides the progress stroke.
+- **Browser support:** Scroll-Driven Animations are Baseline newly available (27 Oct 2026): Chrome/Edge 115+, Safari 26+, Firefox 159+. Engine threading differs (Chrome/Edge composite eligible effects; Firefox 159 `view()` and Safari 26.0–26.3 run on the main thread; Safari 26.4+ threads them) — no compositor-everywhere claim.
+- **Accessibility:** respecting `prefers-reduced-motion` via CSS satisfies WCAG 2.2 SC 2.3.3 (AAA, technique C39); the motion is user-scrubbed and stops with scroll, so SC 2.2.2 is not triggered. No site toggle is required or added.
+
+Keep `parallax.css` imported **after** `App` in `src/main.tsx` (so it lands last in the built CSS), and keep the parallax hooks (`.blueprint__panel/coords/tile`, `.field-note-ribbon*`, `.project-visual--<id> .project-visual__mat/.project-visual__viewport img`, `.process-rail` + `.process-rail__progress`, `.about__poster` + `.about__poster-mark`) intact when editing. Retune distances only via tokens in `tokens.css`. Tier 3 pointer depth remains deferred.
+
+## Premium graphics (“The Drawing Set”)
+
+See [`docs/PREMIUM_GRAPHICS.md`](docs/PREMIUM_GRAPHICS.md) for the full breakdown. In short:
+
+- **Hero System Atlas** — engraved inline-SVG ink sheet (grid, construction arcs, zone marks, registration target, wired nodes, directional ticks, dashed REVIEW loop) with the supplied paper logo tile and sage coordinates plate, against a static paper-grain finish.
+- **Services** — six factual orthogonal schematic plates (`FIG. S.01–S.06`) with drawing numbers, ghost catalogue codes, corner ticks and a desktop ruler strip; tabs keep full keyboard support.
+- **Industries** — sage Sector Transect band with faint two-level grid, station squares/labels, tick-footed separators and a coordinate ruler.
+- **Selected Work** — mounted-print plates with static plate headers, corner crop marks, module indices `01–04`, labelled rollout status block, untouched real screenshots.
+- **Approach** — ghost `01–05` numerals, outer crop marks, ruler strip, orange progress rail.
+- **About** — Survey Sheet `GB–A / 01` with a real Negros Island locator derived from public-domain Natural Earth data, graticule, Bacolod crosshair, plate label/riso target, untouched supplied mark.
+- **Contact** — project brief docket with crop ticks, `GB–C–01` header strip, field indices, desktop ruler strip.
+- **Footer** — engineering title block (Studio / Location / Coordinates / Sheet), palette calibration strip, ruler edge, static ink grain.
+- Shared print/drafting tokens live in `tokens.css` and are documented in `DESIGN.md` (Print & drafting furniture). No graphics runtime, icon library, or AI imagery is used.
 
 ## Items to confirm before launch
 
@@ -157,18 +187,25 @@ The site is hosted on Netlify at **https://gobacolod.netlify.app/** (Netlify pro
 - Form: labelled controls, native validation, `aria-describedby` note, and an `aria-live` status region.
 - Self-hosted fonts (`font-display: swap`), lazy-loaded project screenshots with explicit dimensions, no icon library, no animation library.
 - All external links use `rel="noopener noreferrer"` and announce that they open in a new tab.
+- Scroll-linked parallax is CSS-only, transform-only, gated by `prefers-reduced-motion: no-preference` / `(hover: hover)` / `(pointer: fine)` / `(min-width: 901px)`; static fallback is the complete design. Decorative ribbon/progress/graphics are `aria-hidden`; the hero atlas and About survey sheet each expose one `role="img"` label. Print disables the scroll animations. WCAG 2.2 SC 2.3.3 is met via `prefers-reduced-motion` (C39); see `docs/PARALLAX_PLAN.md` §5.
+- Services schematics and About locator are informative vector figures with accessible names; all decorative marks/tick rulers are hidden from assistive technology; form labels keep clean accessible names despite decorative field indices.
 
 ## Visual verification
 
-Reviewed in Chrome at 1440, 1100, 1024, 768, 390, and 360 px widths:
+Reviewed in Chrome at 1440, 1100, 1024, 768, 390, and 360 px widths (plus 360–1440 full-page screenshots in `%TEMP%\opencode\premium-qa-final\` at verification time):
 
-- no horizontal overflow or clipped sections at any tested width
-- anchor navigation clears the sticky header
-- mobile menu focus trap, Escape close, focus return, and scroll lock verified
-- services tabs verified by keyboard (Arrow keys, Home/End)
-- reduced-motion mode disables the hero sequence and smooth scrolling
-- Netlify production deploy verified at https://gobacolod.netlify.app/ (build from `main`, canonical/OG URLs, headers, image loading)
-- live email-app delivery cannot be automated in a headless browser; the form's validation and mailto builder should be checked once in a desktop browser before launch
+- `npm run check` passes (TypeScript, oxlint, production build); no console errors or failed requests on load.
+- no horizontal overflow (`scrollWidth === clientWidth` at every sampled scroll position) and no offending out-of-viewport elements at any tested width; focusable count (50) stays constant across widths.
+- parallax QA harness (borrowed Playwright from the sibling AIMS install; not a project dependency): **151 passed / 0 failed** across fine-pointer motion (1440/1100/1024/901 + 200% zoom), reduced motion, touch/coarse, ≤ 900px, 390/360, and 400% zoom; only informational warnings are the expected `1ms` animation-duration values. Covers timeline subject binding, linear progress-to-transform matching, plate scale, static-mode states, scroll-height consistency across modes, and focusable-set stability.
+- anchor navigation clears the sticky header; Contact lands at `top ≈ 81px` below the 80px header.
+- mobile menu focus trap, initial focus on Close, Escape close, focus return, and scroll lock verified.
+- services tabs verified by keyboard (Arrow keys, Home/End) plus click; panel `aria-labelledby` follows the selected tab; all six schematic plates rendered and inspected.
+- reduced-motion mode disables all scroll-linked animations live (and toggles back on), disables hero/blueprint load animations, and restores `scroll-behavior: auto`; touch/coarse and ≤ 900 contexts carry no view-timeline animations.
+- print emulation shows static composition with animations `none` and progress stroke hidden; PDF generated (manual print-preview check still recommended).
+- form field accessible names verified through the Chromium accessibility tree (`Full name *`, `Organization (optional)`, `Email *`, `What do you need help with? *`, `What are you trying to solve? *`).
+- live email-app delivery cannot be automated in a headless browser; the form's validation and mailto builder should be checked once in a desktop browser before launch.
+- Firefox 159 and Safari 26 were not available locally; a manual cross-engine pass (including 1440/1024 and print preview) is recommended before or after deploy.
+- Netlify production deploy verified at https://gobacolod.netlify.app/ in earlier sessions; re-verify after the next push (canonical/OG URLs, headers, image loading, no console errors).
 
 ## Third-party assets and licenses
 
@@ -176,3 +213,7 @@ Reviewed in Chrome at 1440, 1100, 1024, 768, 390, and 360 px widths:
 - **Anthropic Frontend Design skill** — installed unchanged from [`anthropics/skills`](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md); license in `.opencode/skills/frontend-design/LICENSE.txt`.
 - **Parallax & Scroll Effects skill** — `design-parallax-scroll` from [`Intense-Visions/harness-engineering`](https://github.com/Intense-Visions/harness-engineering) at commit `daf9bd8aa68a2bf9b2182d726d80dfcaf4468825`; MIT license (Copyright © 2026 Intense Visions, Inc.) in `.opencode/skills/parallax-scroll/LICENSE.txt`; local frontmatter/attribution and `PROJECT-NOTES.md` added.
 - **GoBacolod logo artwork** — supplied by the owner; processed into transparent mark/wordmark assets. Project screenshots are from the owner's own systems or public Beehive app.
+- **Paper/ink grain textures** — original static SVG noise tiles authored for this project (`src/assets/textures/`).
+- **Negros Island locator outline** — derived from [Natural Earth](https://www.naturalearthdata.com/) `ne_10m_land` (public domain; “Made with Natural Earth”). Simplified offline; only the path is committed in `src/components/AboutLocator.tsx`. No OpenStreetMap data used.
+- **GoogleChrome `modern-web-guidance`** — read as reference for CSS scroll-driven animation gating, `overflow: clip`, and Baseline/compositor guidance (`docs/PARALLAX_PLAN.md`, `.opencode/skills/parallax-scroll/PROJECT-NOTES.md`). Not installed as a skill; no runtime code copied.
+- **Motion** is hand-authored CSS (`src/styles/parallax.css`) with no animation/graphics runtime dependency. `@supports`, Firefox 159 / Safari 26 support notes and the `1ms` duration pattern follow MDN’s scroll-driven animation guidance.

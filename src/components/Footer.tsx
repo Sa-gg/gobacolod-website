@@ -19,7 +19,7 @@ export function Footer() {
               to work.
             </p>
             <p className="site-footer__coords mono-label">
-              Bacolod, Philippines / 10.6765° N, 122.9509° E
+              Bacolod, Philippines / {site.coordinates.lat}, {site.coordinates.lng}
             </p>
           </div>
 
@@ -61,6 +61,38 @@ export function Footer() {
                 </li>
               ))}
             </ul>
+          </div>
+        </div>
+
+        <div className="site-footer__titleblock">
+          <div className="title-block__cell">
+            <p className="mono-label title-block__label">Studio</p>
+            <p className="title-block__value">GoBacolod / Software solutions studio</p>
+          </div>
+
+          <div className="title-block__cell">
+            <p className="mono-label title-block__label">Location</p>
+            <p className="title-block__value">Bacolod, Philippines</p>
+          </div>
+
+          <div className="title-block__cell">
+            <p className="mono-label title-block__label">Coordinates</p>
+            <p className="title-block__value">
+              {site.coordinates.lat}, {site.coordinates.lng}
+            </p>
+          </div>
+
+          <div className="title-block__cell">
+            <p className="mono-label title-block__label">Sheet</p>
+            <p className="title-block__value">GB–01 / Rev. 2026</p>
+          </div>
+
+          <div className="title-block__palette" aria-hidden="true">
+            <span className="title-block__swatch title-block__swatch--ink" />
+            <span className="title-block__swatch title-block__swatch--paper" />
+            <span className="title-block__swatch title-block__swatch--sage" />
+            <span className="title-block__swatch title-block__swatch--orange" />
+            <span className="title-block__swatch title-block__swatch--stone" />
           </div>
         </div>
 

@@ -1,4 +1,4 @@
-import { sectors } from '../data/site'
+import { sectors, site } from '../data/site'
 import './Industries.css'
 
 export function Industries() {
@@ -16,8 +16,12 @@ export function Industries() {
         </div>
 
         <ul className="sector-grid">
-          {sectors.map((sector) => (
+          {sectors.map((sector, index) => (
             <li className="sector" key={sector.code}>
+              <p className="mono-label sector__station" aria-hidden="true">
+                ST. {String(index + 1).padStart(2, '0')}
+              </p>
+
               <div className="sector__top">
                 <span className="mono-label sector__code">{sector.code}</span>
                 <span className="mono-label sector__short">{sector.shortLabel}</span>
@@ -35,6 +39,13 @@ export function Industries() {
             </li>
           ))}
         </ul>
+
+        <div className="industries__ruler" aria-hidden="true">
+          <span className="industries__ruler-label">
+            {site.coordinates.lat}, {site.coordinates.lng}
+          </span>
+          <span className="industries__ruler-label">Bacolod, Philippines</span>
+        </div>
       </div>
     </section>
   )

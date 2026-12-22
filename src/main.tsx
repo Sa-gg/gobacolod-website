@@ -4,6 +4,7 @@ import './styles/fonts.css'
 import './styles/tokens.css'
 import './styles/global.css'
 import App from './App'
+import './styles/parallax.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

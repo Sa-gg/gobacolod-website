@@ -129,6 +129,15 @@ Self-hosted: Latin WOFF2 subsets copied from Fontsource packages into `src/asset
   - `560px` — mobile refinements; buttons can become full-width where appropriate.
 - Section vertical rhythm: `clamp(var(--space-2xl), 9vw, var(--space-3xl))`; hero and contact are tuned individually.
 - Everything aligns to the container's left edge. Asymmetry comes from column spans and indents, not arbitrary offsets.
+- **Print finish and drafting furniture** (premium graphics): the site is a drawing set on print stock. Shared tokens in `tokens.css` give every plate the same materials:
+  - **Paper grain:** one baked, seamless noise tile (`--paper-grain` on paper; `--grain-on-ink` for navy surfaces). Static only — never animated, never a live `feTurbulence` filter over content, never over text or real screenshots.
+  - **Blueprint grid:** minor `--grid-minor` (24px) and major `--grid-major` (96px) modules. Ink surfaces use `--grid-ink-minor/major`; paper plates use `--grid-paper-*`; sage uses `--grid-sage-*`. Keep grids behind panels/plates, not behind running body copy.
+  - **Drafting furniture:** crop ticks (`--mark-size`), registration targets, ruler/tick strips, plate/folio labels, and annotation callouts. Use one corner-mark treatment per plate and at most one registration target per screenful; labels with meaning must use contrast-safe ink (`--ink-3` on paper, `--ink-inverse-3` on ink, `--ink-on-sage` on sage). All decorative marks are `aria-hidden`, `pointer-events: none`, and never look like controls.
+  - **Ghost numerals:** only for real catalogue indices or sequences (`S.01–S.06`, `01–05`, `01–02`), capped at `--step-7`, drawn with `--ghost-paper` / `--ghost-ink` / `--ghost-sage`, `aria-hidden`, and always paired with the real readable text or marker. Never count up or animate.
+  - **Schematics:** data-bearing line drawings (system map, service schematics, survey locator). They may replace decorative icons on the Services detail plate, but never become an icon row. Industries stays icon-free (station squares and labels only). No invented metrics, locations, or claims; locator maps are labelled as locators, not navigation.
+  - **Real screenshots stay untouched:** true color, legible, no duotone, halftone, blend modes, tilt, or fake browser chrome. Plate headers/captions are static; corner ticks may sit on the moving mat.
+  - **Riso/overprint accent:** at most one small isolated decorative accent (registration target or frame), never on the supplied logo mark, screenshots, body copy, or form controls.
+  - **Orange on sage is forbidden** (`#FF6600` on `#A8B6A1` ≈ 1.4:1). Use ink squares/rules on sage.
 - Registration ticks / crosshairs are allowed at section transitions or on plates; they are structural annotations, not confetti.
 - One corner radius token (`--radius: 4px`) for buttons, inputs, panels, and images. No pill shapes except where an actual status marker is round. No 16–24px card corners.
 - No drop shadows except the mobile menu overlay's single soft shadow. Depth comes from solid color blocking, 1px rules, and overlapping plates.
@@ -136,27 +145,27 @@ Self-hosted: Latin WOFF2 subsets copied from Fontsource packages into `src/asset
 ## Section plans (page order)
 
 1. **Header** — paper, 80px, hairline bottom. Supplied logo lockup (mark + wordmark); center links (Services, Industries, Work, Approach, About); navy "Start a project" button to contact. Mobile: menu button opens a full-screen paper sheet with large editorial links, contact CTA, and a focus trap.
-2. **Hero** — asymmetric 12-column split: 7 columns of typography (meta row with live Bacolod time, four-line headline with small swing indents, supporting paragraph, two CTAs) + 5-column system blueprint plate. The paper logo tile overlaps the navy panel's top-right corner, and the sage coordinates plate overlaps the bottom-right. Single orchestrated load sequence: headline lines rise, copy settles, blueprint blocks appear, connectors fade in. Scroll-linked parallax is planned separately in `docs/PARALLAX_PLAN.md`.
-3. **Services** — paper. Split heading. Interactive vertical tab catalogue on the left (S.01–S.06) driving a large navy detail plate on the right, with blueprint grid, title, description, deliverables list, and ideal-fit note. Tabs use full keyboard support.
-4. **Industries** — full-bleed sage band. Large navy heading + short lead, then four hairline-separated columns (BIZ / EDU / NGO / GOV), each with description and common systems. No cards, no icons.
-5. **Selected work** — paper. One featured build (**School ERP Suite**: EnrollPro, AIMS, ATLAS, SMART; intended for rollout at Hinigaran National High School and Pulupandan National High School) in a 7/5 visual-text split, followed by an approved secondary build (**Beehive**) in a reversed 5/7 row. Real screenshots are mounted on `--paper-2` mats with mono captions. The featured entry uses a four-row module list (module name + role) and a rollout status line; entries with public URLs use live/source links. Never show private repository URLs or internal hosts.
-6. **Approach** — full-bleed navy. Paper text on navy. Five-step process rail (Understand, Plan, Design & Build, Deploy, Support) connected by a continuous hairline with numbered square nodes; stacks into a vertical rail on mobile. Step 03 is the orange accent node.
-7. **About** — paper. Left: "Local roots. / Digital reach." in large display type + a sage-tint poster with coordinates, the supplied logo mark, and a faint grid. Right: "Technology should solve real problems." + philosophy paragraphs + three principles separated by rules.
-8. **Contact** — `--paper-2` band. Left: final CTA, supporting copy, email, social links, a useful-first-message note. Right: paper project-brief form with 1px navy border, native validation, clear focus, mailto delivery, and an aria-live status note. Integration requirements are documented in `docs/CONTACT_FORM.md`.
-9. **Footer** — navy. Light logo lockup (light variants), short statement, Explore / Services / Connect columns, coordinates, copyright, back-to-top.
+2. **Hero** — asymmetric 12-column split: 7 columns of typography (meta row with live Bacolod time, four-line headline with small swing indents, supporting paragraph, two CTAs) + 5-column **System Atlas** blueprint. The atlas is an engraved inline-SVG sheet: ink panel with two-level grid, construction arcs, zone marks (A–D / 1–4), orthogonal wired nodes (People, Records, Interfaces, Insight) with directional ticks and junction dots, the brand-orange Workflows core, a dashed `REVIEW` feedback loop, registration target, and `DIAGRAMMATIC — NOT TO SCALE` note. The supplied paper logo tile overlaps the panel's top-right corner; the sage coordinates plate (with locator crosshair and ruler ticks) overlaps the bottom-right. Single orchestrated load sequence: headline lines rise, copy settles, node/core/wire blocks fade in; scroll-linked exit parallax (`docs/PARALLAX_PLAN.md`).
+3. **Services** — paper. Split heading. Interactive vertical tab catalogue on the left (S.01–S.06) driving a large navy detail plate on the right. Each panel carries a different factual, orthogonal **schematic figure** (`FIG. S.01`–`S.06`) summarizing that service's delivery flow, a `DWG S.0x / 06` top bar, a ghost catalogue code with crop ticks, corner ticks, and a ruler strip at desktop, alongside title, description, deliverables, ideal-fit note, and foot link. Tabs use full keyboard support; the schematic stacks under the description on narrow panels.
+4. **Industries** — full-bleed sage band with a faint two-level ink-alpha grid. Large navy heading + short lead, then a four-column **Sector Transect**: measured ink-alpha top rule with one station square and `ST. 01–04` label per sector column, column hairlines ending in tick feet, sector code/short label, title, description, and common-systems hairline list, plus a bottom coordinate ruler using `site.coordinates`. No cards, no icons, no orange on sage.
+5. **Selected work** — paper. One featured build (**School ERP Suite**: EnrollPro, AIMS, ATLAS, SMART; intended for rollout at Hinigaran National High School and Pulupandan National High School) in a 7/5 visual-text split, followed by an approved secondary build (**Beehive**) in a reversed 5/7 row. Each visual is a mounted print: static plate header (`PLATE 01 / FEATURED BUILD`, `GB–W–01`, etc.) aligned with the text kicker, `--paper-2` mat with corner crop marks, real screenshot in a clipped navy-hairline viewport, and mono caption row below. The featured entry uses a four-row module list with decorative `01–04` indices plus a labelled rollout status block; entries with public URLs use live/source links. Scroll-linked plate drift and screenshot counter-drift apply on desktop (`docs/PARALLAX_PLAN.md`). Never show private repository URLs or internal hosts.
+6. **Approach** — full-bleed navy with two-level ink grid and outer corner crop marks. Paper text on navy. Five-step process rail (Understand, Plan, Design & Build, Deploy, Support) with ghost `01–05` numerals behind each step, a drafted ruler tick strip above the rail, faint continuous hairline connected to numbered square nodes; stacks into a vertical rail on mobile (ghost numerals shrink). Step 03 is the orange accent node; the orange scroll-linked progress stroke draws along the rail on desktop (`docs/PARALLAX_PLAN.md`).
+7. **About** — paper. Left: "Local roots. / Digital reach." in large display type + the sage-tint **Survey Sheet** poster (`GB–A / 01`): two-level grid, inset keyline, corner crop ticks, coordinates row, plate label with a small riso registration target, the supplied full-color logo mark, and a factual locator map of **Negros Island** (outline derived from public-domain Natural Earth data) with graticule, neatline ticks, a crosshair at Bacolod's coordinates, island/Bacolod/Philippines labels, `LOCATOR — NOT FOR NAVIGATION`, and caption. The supplied mark drifts ±10px on scroll on desktop; left unchanged as an asset. Right: "Technology should solve real problems." + philosophy paragraphs + three principles separated by rules.
+8. **Contact** — `--paper-2` band. Left: final CTA, supporting copy, enlarged email, social links, a useful-first-message note. Right: the **project brief docket** — paper form framed with corner crop ticks, a `PROJECT BRIEF / GB‑C‑01 / * REQUIRED` top strip, a vertical ruler tick strip at desktop, decorative field indices `01–05`, 1px navy border, native validation, clear focus, mailto delivery, and an aria-live status note. Contact stays static (no scroll motion). Integration requirements are documented in `docs/CONTACT_FORM.md`.
+9. **Footer** — navy with static ink grain and a top ruler tick strip. Light logo lockup (light variants), short statement, Explore / Services / Connect columns, coordinates from `site.coordinates`, then a ruled **engineering title block** (Studio / Location / Coordinates / Sheet `GB–01 / Rev. 2026`) with a small palette calibration strip, and a final slim folio row with copyright, place, and back-to-top. Footer stays static.
 
 ## Component style
 
 - **Buttons:** 52px min height (44px compact header/menu), 4px radius, 1px border, 16px Inter 600, no shadow. Primary = brand-orange fill + navy text + navy border; hover lightens to `--accent-hover`, lifts 1px; active returns 1px lower. Outline = transparent + navy border; hover fills navy with paper text. Ink = navy fill + paper text. Focus = 2px outline offset 3px. No disabled buttons in the marketing surface; form submit is always available.
 - **Links:** underline with 1px rule at 4px offset; hover thickens and shifts color. External live links use the ArrowUpRight icon; secondary source links do not.
 - **Service tabs:** full-width row, 68px minimum, catalogue code + name + small active square. Inactive: paper with navy; hover: `--paper-2`; active: navy fill, paper text, orange code; focus ring visible outside the active fill.
-- **Service detail plate:** navy, 4px radius, blueprint grid, generous padding. One brand-orange hairline detail at the top; no decorative icons. Panel enter: 8px rise + fade, 300ms.
-- **Industry columns:** no boxes. Top rule, mono sector code, Space Grotesk title, body, mono "Common systems" label, hairline list rows.
-- **Project plates:** `--paper-2` mats with 1px border and 4px radius, screenshot with thin navy border inside, mono caption row below. Not browser chrome mockups, not tilted cards.
-- **Project details:** description first; module rows with Space Grotesk name + Inter role for the school ERP suite, or orange-square bullet highlights for other builds; mono tech line; optional rollout status line with orange square; live/source text links only when public URLs exist.
+- **Service detail plate:** navy, 4px radius, two-level blueprint grid, container-query layout with copy left and a factual orthogonal **schematic figure** right (`FIG. S.0x` + flow name + Origin/Junction legend; SVG `role="img"` with a descriptive label), stacked when the panel is narrow. Top bar with `SERVICE / S.0x` and `DWG S.0x / 06`, ghost catalogue code with crop ticks, corner ticks, and a desktop-only ruler strip; one brand-orange top hairline. No decorative icons or icon rows. Panel enter: 8px rise + fade, 300ms.
+- **Industry columns:** no boxes. Measured transect top rule with station squares/`ST. 0x` labels, mono sector code + short label, Space Grotesk title, body, mono "Common systems" label, hairline list rows, tick-footed column separators, bottom coordinate ruler.
+- **Project plates:** static plate header row above a `--paper-2` mat with 1px border, 4px radius, and corner crop marks; screenshot inside a clipped thin navy-border viewport, mono caption row below. Not browser chrome mockups, not tilted cards. Scroll-linked drift is applied to the mat/viewport screenshot only (plus static header/caption).
+- **Project details:** description first; module rows with decorative mono indices + Space Grotesk name + Inter role for the school ERP suite, or orange-square bullet highlights for other builds; mono tech line; labelled rollout status block (Status + exact sentence with orange square); live/source text links only when public URLs exist.
 - **Form fields:** 48px height, 1px `--line-control` border, 4px radius, paper fill, 16px text, 13.3px medium labels. Focus highlights the border in navy plus a 2px navy outline. Error text is navy with an icon-free border change; native validation stays available.
 - **Motion:** three durations (`140ms`, `240ms`, `520ms`) and two easings (`--ease`, `--ease-out`). One orchestrated load moment (hero). Hover/active/focus responses and the service panel transition are welcome. No scroll-triggered fade-ups on every section, no hover-lift on non-interactive surfaces, no looping decorative animations. `prefers-reduced-motion: reduce` removes transforms/animations and smooth scrolling.
-- **Scroll-linked motion (planned, not yet implemented):** governed by `docs/PARALLAX_PLAN.md` and `.opencode/skills/parallax-scroll/`. Native scroll only, CSS scroll-driven timelines only, transform/opacity only, disabled on touch and `prefers-reduced-motion`, no moving copy. Do not add parallax ad hoc outside that plan.
+- **Scroll-linked motion (implemented, Tier 2 — `src/styles/parallax.css`):** CSS-only native-scroll parallax governed by `docs/PARALLAX_PLAN.md` and `.opencode/skills/parallax-scroll/`. Five effects: hero blueprint plate separation on exit, the field-note ribbon between Services and Industries, Selected Work plate mats with counter-drifting screenshots, the Approach progress rail, and the About poster logo mark. All rules are gated by `@supports ((animation-timeline: view()) and (animation-range: entry))` and `(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 901px)`; `transform`/`opacity` only (plus a constant `scale` on clipped plate screenshots); no `will-change`, no JS scroll listeners, no scrolljacking, no sticky scenes. Static fallback = the complete design. Print disables the scroll animations. Contact and Footer remain static. Hero copy never moves.
 
 ## Spacing tokens
 
@@ -241,6 +250,35 @@ All padding, margin, gap, and size values in component CSS must come from these 
   --dur-slow: 520ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* MOTION — scroll-linked (docs/PARALLAX_PLAN.md) */
+  --parallax-hero-far: 22px;
+  --parallax-hero-mid: 6px;
+  --parallax-hero-near: -18px;
+  --parallax-plate: 12px;
+  --parallax-plate-image: 8px;
+  --parallax-plate-zoom: 1.06;
+  --parallax-poster: 10px;
+  --parallax-ribbon-shift: -4%;
+
+  /* PRINT & DRAFTING */
+  --grid-minor: 1.5rem;
+  --grid-major: 6rem;
+  --grid-ink-minor: rgba(245, 243, 238, 0.05);
+  --grid-ink-major: rgba(245, 243, 238, 0.085);
+  --grid-paper-minor: rgba(14, 29, 62, 0.045);
+  --grid-paper-major: rgba(14, 29, 62, 0.075);
+  --grid-sage-minor: rgba(14, 29, 62, 0.045);
+  --grid-sage-major: rgba(14, 29, 62, 0.08);
+  --tick-paper: rgba(14, 29, 62, 0.34);
+  --tick-ink: rgba(245, 243, 238, 0.34);
+  --tick-sage: rgba(14, 29, 62, 0.38);
+  --ghost-paper: rgba(14, 29, 62, 0.05);
+  --ghost-ink: rgba(245, 243, 238, 0.055);
+  --ghost-sage: rgba(14, 29, 62, 0.06);
+  --mark-size: 0.625rem;
+  --paper-grain: url('../assets/textures/paper-grain.svg');
+  --grain-on-ink: url('../assets/textures/ink-grain.svg');
 }
 ```
 

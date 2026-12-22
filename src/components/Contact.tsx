@@ -84,8 +84,13 @@ export function Contact() {
         </div>
 
         <div className="brief-panel">
+          <span className="brief-panel__crop" aria-hidden="true" />
+
           <div className="brief-panel__head">
-            <p className="mono-label">Project brief</p>
+            <p className="mono-label brief-panel__doc">Project brief</p>
+            <p className="mono-label brief-panel__plate" aria-hidden="true">
+              GB–C–01
+            </p>
             <p className="mono-label brief-panel__meta">* Required</p>
           </div>
 
@@ -94,7 +99,12 @@ export function Contact() {
           <form className="brief-form" onSubmit={handleSubmit}>
             <div className="brief-form__row">
               <div className="field">
-                <label htmlFor="name">Full name *</label>
+                <label htmlFor="name">
+                  <span className="field__index" aria-hidden="true">
+                    01
+                  </span>
+                  Full name *
+                </label>
                 <input
                   id="name"
                   name="name"
@@ -107,6 +117,9 @@ export function Contact() {
 
               <div className="field">
                 <label htmlFor="organization">
+                  <span className="field__index" aria-hidden="true">
+                    02
+                  </span>
                   Organization <span>(optional)</span>
                 </label>
                 <input
@@ -121,7 +134,12 @@ export function Contact() {
 
             <div className="brief-form__row">
               <div className="field">
-                <label htmlFor="email">Email *</label>
+                <label htmlFor="email">
+                  <span className="field__index" aria-hidden="true">
+                    03
+                  </span>
+                  Email *
+                </label>
                 <input
                   id="email"
                   name="email"
@@ -134,7 +152,12 @@ export function Contact() {
               </div>
 
               <div className="field">
-                <label htmlFor="interest">What do you need help with? *</label>
+                <label htmlFor="interest">
+                  <span className="field__index" aria-hidden="true">
+                    04
+                  </span>
+                  What do you need help with? *
+                </label>
                 <select id="interest" name="interest" defaultValue="" required>
                   <option value="" disabled>
                     Choose a starting point
@@ -149,7 +172,12 @@ export function Contact() {
             </div>
 
             <div className="field">
-              <label htmlFor="message">What are you trying to solve? *</label>
+              <label htmlFor="message">
+                <span className="field__index" aria-hidden="true">
+                  05
+                </span>
+                What are you trying to solve? *
+              </label>
               <textarea
                 id="message"
                 name="message"

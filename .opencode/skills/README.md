@@ -10,6 +10,7 @@
 - **Regular UI / layout / styling:** load `frontend-design`; read `DESIGN.md` first.
 - **Parallax or scroll motion:** load `parallax-scroll` + its `PROJECT-NOTES.md`, keep `frontend-design` as the visual guardrail, follow `docs/PARALLAX_PLAN.md`, and respect `DESIGN.md` tokens.
 - Do not add a third overlapping motion skill without removing or superseding one. The two skills are complementary, not substitutes.
+- The project borrows reference guidance only (no installed skill) from [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance): the stricter `@supports ((animation-timeline: view()) and (animation-range: entry))` gate, `overflow: clip` guidance, and current Baseline/compositor notes are recorded in `parallax-scroll/PROJECT-NOTES.md` and `docs/PARALLAX_PLAN.md`.
 
 ## Sources and licenses
 

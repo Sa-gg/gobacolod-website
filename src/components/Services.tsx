@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { services } from '../data/site'
 import { ArrowUpRight } from './Icons'
+import { ServiceSchematic } from './ServiceSchematic'
 import './Services.css'
 
 const pad = (value: number) => String(value).padStart(2, '0')
@@ -104,15 +105,30 @@ export function Services() {
             aria-labelledby={`service-tab-${activeIndex}`}
             tabIndex={0}
           >
+            <div className="service-panel__decor" aria-hidden="true">
+              <span className="service-panel__crop service-panel__crop--tl" />
+              <span className="service-panel__crop service-panel__crop--tr" />
+              <span className="service-panel__crop service-panel__crop--bl" />
+              <span className="service-panel__crop service-panel__crop--br" />
+              <span className="service-panel__ruler" />
+              <span className="service-panel__ghost">{activeService.code}</span>
+            </div>
+
             <div className="service-panel__top mono-label">
               <span>Service / {activeService.code}</span>
               <span>
-                {pad(activeIndex + 1)} / {pad(services.length)}
+                DWG {activeService.code} / {pad(services.length)}
               </span>
             </div>
 
-            <h3 className="panel-title service-panel__title">{activeService.name}</h3>
-            <p className="service-panel__description">{activeService.description}</p>
+            <div className="service-panel__body">
+              <div className="service-panel__copy">
+                <h3 className="panel-title service-panel__title">{activeService.name}</h3>
+                <p className="service-panel__description">{activeService.description}</p>
+              </div>
+
+              <ServiceSchematic code={activeService.code} />
+            </div>
 
             <div className="service-panel__details">
               <div>

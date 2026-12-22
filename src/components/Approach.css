@@ -1,15 +1,60 @@
 ﻿.approach {
-  --approach-grid: rgba(245, 243, 238, 0.035);
   --rail-gap: clamp(var(--space-s), 2.2vw, var(--space-l));
-  --rail-line: rgba(245, 243, 238, 0.34);
+  --rail-line: var(--tick-ink);
 
-  overflow: hidden;
+  overflow: clip;
   background-color: var(--ink);
   background-image:
-    linear-gradient(var(--approach-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--approach-grid) 1px, transparent 1px);
-  background-size: var(--space-l) var(--space-l);
+    linear-gradient(var(--grid-ink-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-ink-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-ink-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-ink-minor) 1px, transparent 1px);
+  background-size:
+    var(--grid-major) var(--grid-major),
+    var(--grid-major) var(--grid-major),
+    var(--grid-minor) var(--grid-minor),
+    var(--grid-minor) var(--grid-minor);
   color: var(--paper);
+}
+
+/* Sheet crop marks sit in the outer ink margin, clear of all copy. */
+.approach::before,
+.approach::after {
+  position: absolute;
+  right: var(--gutter);
+  left: var(--gutter);
+  height: var(--mark-size);
+  background-image:
+    linear-gradient(var(--tick-ink), var(--tick-ink)),
+    linear-gradient(var(--tick-ink), var(--tick-ink)),
+    linear-gradient(var(--tick-ink), var(--tick-ink)),
+    linear-gradient(var(--tick-ink), var(--tick-ink));
+  background-repeat: no-repeat;
+  background-size:
+    var(--mark-size) 1px,
+    1px var(--mark-size),
+    var(--mark-size) 1px,
+    1px var(--mark-size);
+  content: '';
+  pointer-events: none;
+}
+
+.approach::before {
+  top: var(--space-m);
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top;
+}
+
+.approach::after {
+  bottom: var(--space-m);
+  background-position:
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom;
 }
 
 .approach__head {
@@ -36,10 +81,34 @@
 
 .process-rail {
   position: relative;
+  margin-top: clamp(var(--space-xl), 5vw, var(--space-2xl));
+}
+
+/* Drafting ruler above the rail: a hairline with minor and major ticks. */
+.process-rail::after {
+  position: absolute;
+  top: calc(-1 * var(--space-m));
+  right: 0;
+  left: 0;
+  height: var(--space-2xs);
+  background-image:
+    linear-gradient(var(--line-inverse), var(--line-inverse)),
+    repeating-linear-gradient(90deg, var(--tick-ink) 0 1px, transparent 1px var(--grid-major)),
+    repeating-linear-gradient(90deg, var(--tick-ink) 0 1px, transparent 1px var(--grid-minor));
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size:
+    100% 1px,
+    100% 100%,
+    100% var(--space-3xs);
+  content: '';
+  pointer-events: none;
+}
+
+.process-rail__list {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--rail-gap);
-  margin-top: clamp(var(--space-xl), 5vw, var(--space-2xl));
 }
 
 .process-rail::before {
@@ -52,6 +121,18 @@
   content: '';
 }
 
+/* Scroll-linked progress stroke; hidden in the static composition. */
+.process-rail__progress {
+  position: absolute;
+  top: 1.25rem;
+  right: calc((100% - 4 * var(--rail-gap)) / 5 - 1.25rem);
+  left: 1.25rem;
+  display: none;
+  height: 1px;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
 .process-step {
   position: relative;
   display: flex;
@@ -60,10 +141,30 @@
   padding-top: calc(2.5rem + var(--space-m));
 }
 
+/* Oversized watermark numeral, kept far below reading contrast and layered
+   behind the step content. Hidden from assistive tech; never animated. */
+.process-step__ghost {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 0;
+  color: var(--ghost-ink);
+  font-family: var(--font-display);
+  font-size: clamp(var(--step-5), 8vw, var(--step-7));
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.78;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .process-step__marker {
   position: absolute;
   top: 0;
   left: 0;
+  z-index: 1;
   display: grid;
   width: 2.5rem;
   height: 2.5rem;
@@ -86,6 +187,8 @@
 }
 
 .process-step__title {
+  position: relative;
+  z-index: 1;
   color: var(--paper);
   font-family: var(--font-display);
   font-size: clamp(var(--step-1), 1.2vw + 0.75rem, var(--step-2));
@@ -95,6 +198,8 @@
 }
 
 .process-step__description {
+  position: relative;
+  z-index: 1;
   flex: 1;
   margin-top: var(--space-s);
   color: var(--ink-inverse-2);
@@ -104,6 +209,8 @@
 }
 
 .process-step__output {
+  position: relative;
+  z-index: 1;
   margin-top: var(--space-m);
   padding-top: var(--space-xs);
   border-top: 1px solid var(--line-inverse);
@@ -133,7 +240,7 @@
 }
 
 @media (max-width: 860px) {
-  .process-rail {
+  .process-rail__list {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
@@ -149,6 +256,10 @@
 
   .process-step {
     padding: 0 0 var(--space-xl) calc(2.5rem + var(--space-m));
+  }
+
+  .process-step__ghost {
+    font-size: clamp(var(--step-3), 5.6vw, var(--step-4));
   }
 
   .process-step:last-child {

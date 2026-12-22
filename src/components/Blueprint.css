@@ -1,6 +1,19 @@
-﻿.blueprint {
-  --blueprint-grid: rgba(245, 243, 238, 0.055);
-  --blueprint-wire: rgba(245, 243, 238, 0.52);
+﻿/*
+ * Hero "System Atlas" — an engraved ink sheet with an inline-SVG system map.
+ *
+ * Shared hooks: Hero.css positions `.blueprint` inside `.hero__visual`, and
+ * src/styles/parallax.css animates `.blueprint__panel`, `.blueprint__tile`,
+ * and `.blueprint__coords` as direct children of `.blueprint` (paired with the
+ * blueprint-block-in entrance below). Keep those class names, the direct-child
+ * structure, and the tile/coords entrance timings in sync with parallax.css.
+ */
+
+.blueprint {
+  --bp-wire: rgba(245, 243, 238, 0.55);
+  --bp-wire-soft: rgba(245, 243, 238, 0.44);
+  --bp-hairline: rgba(245, 243, 238, 0.24);
+  --bp-pad: clamp(var(--space-xs), 4.2cqw, var(--space-m));
+  --bp-frame: clamp(0.3125rem, 1.3cqw, 0.5rem);
 
   position: relative;
   width: 100%;
@@ -8,37 +21,83 @@
   aspect-ratio: 520 / 600;
   margin-left: auto;
   container-type: inline-size;
+  container-name: blueprint;
   animation: blueprint-in 720ms 180ms var(--ease-out) both;
 }
+
+/* --------------------------------------------------------------------------
+   Ink sheet
+   -------------------------------------------------------------------------- */
 
 .blueprint__panel {
   position: absolute;
   top: 4%;
   left: 0;
+  z-index: 1;
   display: flex;
   width: 87.5%;
-  height: 78.5%;
+  height: 75%;
   flex-direction: column;
-  padding: clamp(var(--space-xs), 4.2cqw, var(--space-m));
+  padding: var(--bp-pad);
+  overflow: hidden;
   border-radius: var(--radius);
   background-color: var(--ink);
   background-image:
-    linear-gradient(var(--blueprint-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--blueprint-grid) 1px, transparent 1px);
-  background-size: 1.5rem 1.5rem;
+    var(--grain-on-ink),
+    linear-gradient(var(--grid-ink-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-ink-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-ink-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-ink-minor) 1px, transparent 1px);
+  background-size:
+    auto,
+    var(--grid-major) var(--grid-major),
+    var(--grid-major) var(--grid-major),
+    var(--grid-minor) var(--grid-minor),
+    var(--grid-minor) var(--grid-minor);
   color: var(--ink-inverse);
+  pointer-events: none;
 }
 
+/* Inner keyline */
+.blueprint__panel::before {
+  position: absolute;
+  inset: var(--bp-frame);
+  border: 1px solid rgba(245, 243, 238, 0.18);
+  content: '';
+  pointer-events: none;
+}
+
+/* Corner crop ticks just inside the plate edge */
+.blueprint__panel::after {
+  position: absolute;
+  inset: 2px;
+  background:
+    linear-gradient(var(--tick-ink), var(--tick-ink)) left top / 0.5rem 1px no-repeat,
+    linear-gradient(var(--tick-ink), var(--tick-ink)) left top / 1px 0.5rem no-repeat,
+    linear-gradient(var(--tick-ink), var(--tick-ink)) right top / 0.5rem 1px no-repeat,
+    linear-gradient(var(--tick-ink), var(--tick-ink)) right top / 1px 0.5rem no-repeat,
+    linear-gradient(var(--tick-ink), var(--tick-ink)) left bottom / 0.5rem 1px no-repeat,
+    linear-gradient(var(--tick-ink), var(--tick-ink)) left bottom / 1px 0.5rem no-repeat,
+    linear-gradient(var(--tick-ink), var(--tick-ink)) right bottom / 0.5rem 1px no-repeat,
+    linear-gradient(var(--tick-ink), var(--tick-ink)) right bottom / 1px 0.5rem no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Header / footer bars and sheet furniture
+   -------------------------------------------------------------------------- */
+
 .blueprint__bar {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2xs);
-  padding-bottom: var(--space-2xs);
-  border-bottom: 1px solid var(--line-inverse);
   color: var(--ink-inverse-3);
   font-family: var(--font-mono);
-  font-size: clamp(var(--step--2), 2.05cqw, var(--step--1));
+  font-size: clamp(0.625rem, 2.15cqw, var(--step--1));
   font-weight: 500;
   letter-spacing: 0.07em;
   line-height: 1.3;
@@ -46,209 +105,306 @@
 }
 
 .blueprint__bar--top {
-  padding-right: 10%;
+  padding-right: 9%;
+  padding-bottom: var(--space-2xs);
+  border-bottom: 1px solid var(--line-inverse);
 }
 
 .blueprint__bar--foot {
   padding-top: var(--space-2xs);
-  padding-bottom: 0;
   border-top: 1px solid var(--line-inverse);
-  border-bottom: 0;
 }
+
+.blueprint__bar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.375rem, 1.2cqw, 0.5rem);
+  flex: none;
+}
+
+/* Registration target in the header corner */
+.blueprint__reg {
+  width: clamp(0.75rem, 2.6cqw, 0.875rem);
+  height: clamp(0.75rem, 2.6cqw, 0.875rem);
+  flex: none;
+}
+
+.blueprint__reg-ring,
+.blueprint__reg-cross {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.blueprint__reg-dot {
+  fill: var(--accent);
+}
+
+/* Margin zone marks set into the frame keyline */
+.blueprint__zone {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  place-items: center;
+  background: var(--ink);
+  color: rgba(245, 243, 238, 0.42);
+  font-family: var(--font-mono);
+  font-size: clamp(0.5rem, 1.6cqw, 0.5625rem);
+  font-weight: 500;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+.blueprint__zone--a {
+  top: var(--bp-frame);
+  left: 20%;
+}
+
+.blueprint__zone--b {
+  top: var(--bp-frame);
+  left: 40%;
+}
+
+.blueprint__zone--c {
+  top: var(--bp-frame);
+  left: 60%;
+}
+
+.blueprint__zone--d {
+  top: var(--bp-frame);
+  left: 80%;
+}
+
+.blueprint__zone--z1 {
+  top: 23.5%;
+  left: var(--bp-frame);
+}
+
+.blueprint__zone--z2 {
+  top: 39%;
+  left: var(--bp-frame);
+}
+
+.blueprint__zone--z3 {
+  top: 54.5%;
+  left: var(--bp-frame);
+}
+
+.blueprint__zone--z4 {
+  top: 70%;
+  left: var(--bp-frame);
+}
+
+/* Plate note in the deeper bottom margin (shown from 400px of plate width) */
+.blueprint__note {
+  position: absolute;
+  bottom: clamp(0.625rem, 2.4cqw, 0.8125rem);
+  left: var(--bp-pad);
+  z-index: 1;
+  color: rgba(245, 243, 238, 0.46);
+  font-family: var(--font-mono);
+  font-size: clamp(0.5rem, 1.6cqw, 0.5625rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Canvas and engraved SVG drawing (viewBox 0 0 420 300)
+   -------------------------------------------------------------------------- */
 
 .blueprint__canvas {
   position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
   margin-block: clamp(var(--space-xs), 3cqw, var(--space-s));
 }
 
-/* Orthogonal connectors drawn in CSS so they stay crisp at any width. */
-.blueprint__wire {
+.blueprint__svg {
   position: absolute;
-  z-index: 1;
-  display: block;
-  width: 0;
-  height: 0;
-  border: 0 solid var(--blueprint-wire);
-  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   pointer-events: none;
+}
+
+/* Hold hairlines at 1px while the drawing scales between 280 and 520px. */
+.blueprint__svg :is(path, circle, rect),
+.blueprint__coords-ruler path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Compass sweep + radius axis centred on the workflows core */
+.blueprint__construction {
+  fill: none;
+  stroke: rgba(245, 243, 238, 0.07);
+  stroke-width: 1;
+}
+
+.blueprint__construction-axis {
+  stroke: rgba(245, 243, 238, 0.07);
+}
+
+.blueprint__construction-ticks {
+  stroke: rgba(245, 243, 238, 0.15);
+}
+
+/* Wires */
+.blueprint__wire {
+  opacity: 0;
   animation: blueprint-wire-in 440ms var(--ease-out) forwards;
 }
 
-.blueprint__wire--people-l {
-  top: 23.5%;
-  left: 20.75%;
-  width: 13.25%;
-  height: 13.5%;
-  border-bottom-width: 1px;
-  border-left-width: 1px;
+.blueprint__wire--people {
   animation-delay: 560ms;
 }
 
-.blueprint__wire--people-s {
-  top: 37%;
-  left: 34%;
-  height: 5.4%;
-  border-left-width: 1px;
-  animation-delay: 660ms;
-}
-
-.blueprint__wire--records-l {
-  top: 23.5%;
-  left: 66%;
-  width: 13.25%;
-  height: 13.5%;
-  border-right-width: 1px;
-  border-bottom-width: 1px;
+.blueprint__wire--records {
   animation-delay: 620ms;
 }
 
-.blueprint__wire--records-s {
-  top: 37%;
-  left: 66%;
-  height: 5.4%;
-  border-left-width: 1px;
-  animation-delay: 720ms;
+.blueprint__wire--feedback {
+  animation-delay: 680ms;
 }
 
-.blueprint__wire--interfaces-l {
-  top: 63%;
-  left: 20.75%;
-  width: 13.25%;
-  height: 13.5%;
-  border-top-width: 1px;
-  border-left-width: 1px;
+.blueprint__wire--interfaces {
   animation-delay: 740ms;
 }
 
-.blueprint__wire--interfaces-s {
-  top: 57.8%;
-  left: 34%;
-  height: 5.4%;
-  border-left-width: 1px;
-  animation-delay: 660ms;
-}
-
-.blueprint__wire--insight-l {
-  top: 63%;
-  left: 66%;
-  width: 13.25%;
-  height: 13.5%;
-  border-top-width: 1px;
-  border-right-width: 1px;
+.blueprint__wire--insight {
   animation-delay: 800ms;
 }
 
-.blueprint__wire--insight-s {
-  top: 57.8%;
-  left: 66%;
-  height: 5.4%;
-  border-left-width: 1px;
-  animation-delay: 720ms;
+.blueprint__wire-line {
+  fill: none;
+  stroke: var(--bp-wire);
+  stroke-width: 1;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
 }
 
+.blueprint__wire--feedback .blueprint__wire-line {
+  stroke: var(--bp-wire-soft);
+  stroke-dasharray: 5 4;
+}
+
+.blueprint__wire-tick {
+  fill: rgba(245, 243, 238, 0.74);
+  stroke: none;
+}
+
+.blueprint__port {
+  fill: var(--sage);
+  stroke: none;
+}
+
+.blueprint__loop-label {
+  fill: var(--ink-inverse-3);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+/* Node blocks */
 .blueprint__node {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  width: 41.5%;
-  min-height: 22%;
-  flex-direction: column;
-  justify-content: center;
-  padding: var(--space-2xs) var(--space-xs);
-  border: 1px solid var(--line-inverse);
-  border-radius: var(--radius);
-  background: var(--ink);
   animation: blueprint-block-in 420ms var(--ease-out) both;
 }
 
 .blueprint__node--people {
-  top: 1.5%;
-  left: 0;
   animation-delay: 360ms;
 }
 
 .blueprint__node--records {
-  top: 1.5%;
-  right: 0;
   animation-delay: 440ms;
 }
 
 .blueprint__node--interfaces {
-  bottom: 1.5%;
-  left: 0;
   animation-delay: 520ms;
 }
 
 .blueprint__node--insight {
-  right: 0;
-  bottom: 1.5%;
   animation-delay: 600ms;
 }
 
+.blueprint__node-bg {
+  fill: var(--ink);
+  stroke: var(--bp-hairline);
+  stroke-width: 1;
+}
+
+.blueprint__node-tick {
+  fill: none;
+  stroke: var(--tick-ink);
+  stroke-width: 1;
+}
+
 .blueprint__node-code {
-  color: var(--accent);
+  fill: var(--accent);
   font-family: var(--font-mono);
-  font-size: clamp(var(--step--2), 2.1cqw, var(--step--1));
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.06em;
-  line-height: 1.2;
 }
 
 .blueprint__node-title {
-  margin-top: var(--space-3xs);
-  color: var(--ink-inverse);
+  fill: var(--ink-inverse);
   font-family: var(--font-display);
-  font-size: clamp(var(--step-0), 3.3cqw, var(--step-1));
+  font-size: 26px;
   font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .blueprint__node-meta {
-  margin-top: var(--space-3xs);
-  color: var(--ink-inverse-3);
+  fill: var(--ink-inverse-3);
   font-family: var(--font-mono);
-  font-size: clamp(var(--step--2), 2.15cqw, var(--step--1));
-  line-height: 1.3;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
 }
 
+/* Workflows core */
 .blueprint__core {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 2;
-  display: flex;
-  width: 64%;
-  flex-direction: column;
-  gap: var(--space-3xs);
-  padding: var(--space-2xs) var(--space-xs);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--ink);
-  transform: translate(-50%, -50%);
   animation: blueprint-block-in 420ms 500ms var(--ease-out) both;
 }
 
+.blueprint__core-bg {
+  fill: var(--accent);
+}
+
+.blueprint__core-tick {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
 .blueprint__core-label {
+  fill: var(--ink);
   font-family: var(--font-mono);
-  font-size: clamp(var(--step--2), 2.1cqw, var(--step--1));
+  font-size: 15px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  opacity: 0.78;
+  letter-spacing: 0.1em;
+  opacity: 0.86;
 }
 
 .blueprint__core-title {
+  fill: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(var(--step-0), 3.3cqw, var(--step-1));
+  font-size: 25px;
   font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
+
+/* --------------------------------------------------------------------------
+   Paper logo tile (top-right, overlaps the sheet)
+   -------------------------------------------------------------------------- */
 
 .blueprint__tile {
   position: absolute;
@@ -262,13 +418,36 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper);
+  pointer-events: none;
   animation: blueprint-block-in 480ms 220ms var(--ease-out) both;
 }
 
-.blueprint__mark {
-  width: auto;
-  height: 68%;
+/* Paper crop ticks in the tile corners */
+.blueprint__tile::before {
+  position: absolute;
+  inset: 0.3125rem;
+  background:
+    linear-gradient(var(--tick-paper), var(--tick-paper)) left top / 0.3125rem 1px no-repeat,
+    linear-gradient(var(--tick-paper), var(--tick-paper)) left top / 1px 0.3125rem no-repeat,
+    linear-gradient(var(--tick-paper), var(--tick-paper)) right top / 0.3125rem 1px no-repeat,
+    linear-gradient(var(--tick-paper), var(--tick-paper)) right top / 1px 0.3125rem no-repeat,
+    linear-gradient(var(--tick-paper), var(--tick-paper)) left bottom / 0.3125rem 1px no-repeat,
+    linear-gradient(var(--tick-paper), var(--tick-paper)) left bottom / 1px 0.3125rem no-repeat,
+    linear-gradient(var(--tick-paper), var(--tick-paper)) right bottom / 0.3125rem 1px no-repeat,
+    linear-gradient(var(--tick-paper), var(--tick-paper)) right bottom / 1px 0.3125rem no-repeat;
+  content: '';
+  pointer-events: none;
 }
+
+.blueprint__mark {
+  position: relative;
+  width: auto;
+  height: 11.7cqw;
+}
+
+/* --------------------------------------------------------------------------
+   Sage coordinates plate (bottom-right, overlaps the sheet)
+   -------------------------------------------------------------------------- */
 
 .blueprint__coords {
   position: absolute;
@@ -276,45 +455,135 @@
   bottom: 0;
   z-index: 3;
   display: flex;
-  width: 42%;
-  min-height: 21%;
+  width: 42.5%;
+  height: 23%;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  padding: clamp(var(--space-xs), 3.6cqw, var(--space-m));
+  gap: clamp(0.25rem, 0.9cqw, 0.5rem);
+  padding: clamp(0.5rem, 3.2cqw, 1.375rem);
+  overflow: hidden;
   border-radius: var(--radius);
   background: var(--sage);
   color: var(--ink);
+  pointer-events: none;
   animation: blueprint-block-in 480ms 300ms var(--ease-out) both;
+}
+
+/* Inset ink keyline */
+.blueprint__coords::before {
+  position: absolute;
+  inset: clamp(0.25rem, 1.3cqw, 0.375rem);
+  border: 1px solid rgba(14, 29, 62, 0.24);
+  content: '';
+  pointer-events: none;
+}
+
+.blueprint__coords-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs);
 }
 
 .blueprint__coords-label {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2xs);
+  gap: 0.3125rem;
   font-family: var(--font-mono);
-  font-size: clamp(var(--step--2), 2.15cqw, var(--step--1));
+  font-size: clamp(0.625rem, 2.2cqw, var(--step--2));
   font-weight: 500;
-  letter-spacing: 0.07em;
-  line-height: 1.2;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .blueprint__coords-label::before {
-  width: 0.4rem;
-  height: 0.4rem;
+  width: 0.3rem;
+  height: 0.3rem;
   flex: none;
   background: var(--ink);
   content: '';
 }
 
-.blueprint__coords-value {
-  font-family: var(--font-display);
-  font-size: clamp(var(--step-0), 3.7cqw, var(--step-2));
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.16;
+.blueprint__coords-locator {
+  width: clamp(0.625rem, 2.2cqw, 0.75rem);
+  height: clamp(0.625rem, 2.2cqw, 0.75rem);
+  flex: none;
+  color: var(--ink);
 }
+
+.blueprint__locator-ring,
+.blueprint__locator-cross {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+.blueprint__locator-cross {
+  stroke-width: 1.1;
+}
+
+.blueprint__locator-dot {
+  fill: var(--ink);
+}
+
+.blueprint__coords-value {
+  position: relative;
+  z-index: 1;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(var(--step-0), 4.15cqw, var(--step-1));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
+
+.blueprint__coords-ruler {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: clamp(0.25rem, 1.05cqw, 0.375rem);
+  margin-top: auto;
+  flex: none;
+  color: var(--ink);
+  opacity: 0.62;
+}
+
+.blueprint__coords-ruler path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Plate-width breakpoints (container = .blueprint)
+   -------------------------------------------------------------------------- */
+
+/*
+ * From 400px of plate width up, the sheet grows a deeper bottom margin so the
+ * sage plate can overlap the panel's lower-right corner by ~18-24px while the
+ * footer bar always clears it — including the +22px panel / +6px coords
+ * parallax excursion. Narrower plates sit below the parallax gate.
+ */
+@container blueprint (min-width: 400px) {
+  .blueprint__panel {
+    height: 77%;
+    padding-bottom: clamp(2.375rem, 10cqw, 3rem);
+  }
+}
+
+@container blueprint (max-width: 399px) {
+  .blueprint__note {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Entrance choreography (one-shot load sequence; no looping motion)
+   -------------------------------------------------------------------------- */
 
 @keyframes blueprint-in {
   from {
@@ -365,5 +634,21 @@
 
   .blueprint__wire {
     opacity: 1;
+  }
+}
+
+@media print {
+  .blueprint,
+  .blueprint__node,
+  .blueprint__core,
+  .blueprint__tile,
+  .blueprint__coords,
+  .blueprint__wire {
+    animation: none !important;
+    opacity: 1;
+  }
+
+  .blueprint {
+    transform: none;
   }
 }

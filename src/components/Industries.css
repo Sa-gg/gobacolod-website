@@ -1,5 +1,22 @@
-﻿.industries {
-  background: var(--sage);
+﻿/*
+ * Industries — full-bleed sage survey band. A two-level drafting grid sits
+ * under the type, and the four sectors are laid out as a transect: station
+ * marks and labels ride a measured baseline above the columns, column rules
+ * drop from it, and a graduated ruler strip closes the band.
+ */
+
+.industries {
+  background-color: var(--sage);
+  background-image:
+    linear-gradient(to right, var(--grid-sage-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-sage-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-sage-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-sage-minor) 1px, transparent 1px);
+  background-size:
+    var(--grid-major) var(--grid-major),
+    var(--grid-major) var(--grid-major),
+    var(--grid-minor) var(--grid-minor),
+    var(--grid-minor) var(--grid-minor);
   color: var(--ink);
 }
 
@@ -24,27 +41,84 @@
   line-height: 1.5;
 }
 
+/* Transect grid */
+
 .sector-grid {
+  --station-band: 1.5rem;
+  --station-mark: 0.4375rem;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: clamp(var(--space-xl), 5vw, var(--space-2xl));
-  border-top: 1px solid rgba(14, 29, 62, 0.55);
+}
+
+/* Measured baseline: 1px ink line the stations sit on. */
+.sector-grid::before {
+  position: absolute;
+  top: var(--station-band);
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(14, 29, 62, 0.55);
+  content: '';
+  pointer-events: none;
 }
 
 .sector {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: var(--space-m) var(--space-m) 0 0;
+  padding: calc(var(--station-band) + var(--space-m)) var(--space-m) 0 0;
 }
 
 .sector + .sector {
   padding-left: var(--space-m);
-  border-left: 1px solid rgba(14, 29, 62, 0.22);
 }
 
-.sector:last-child {
-  padding-right: 0;
+/* Column rules drop from the baseline and end in a 5px tick foot. */
+.sector + .sector::before {
+  position: absolute;
+  top: var(--station-band);
+  bottom: 0;
+  left: 0;
+  width: 0.3125rem;
+  background-image:
+    linear-gradient(rgba(14, 29, 62, 0.22), rgba(14, 29, 62, 0.22)),
+    linear-gradient(rgba(14, 29, 62, 0.34), rgba(14, 29, 62, 0.34));
+  background-repeat: no-repeat;
+  background-position:
+    left top,
+    left bottom;
+  background-size:
+    1px 100%,
+    0.3125rem 1px;
+  content: '';
+  pointer-events: none;
+}
+
+/* Station square + label above the baseline, set at each column start. */
+.sector__station {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  height: var(--station-band);
+  align-items: flex-end;
+  padding-bottom: var(--space-3xs);
+  padding-left: calc(var(--station-mark) + var(--space-2xs));
+  color: var(--ink-on-sage);
+  white-space: nowrap;
+}
+
+.sector__station::before {
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  width: var(--station-mark);
+  height: var(--station-mark);
+  background: var(--ink);
+  content: '';
 }
 
 .sector__top {
@@ -60,7 +134,7 @@
 }
 
 .sector__short {
-  opacity: 0.8;
+  color: var(--ink-on-sage);
 }
 
 .sector__title {
@@ -106,6 +180,47 @@
   padding-bottom: 0;
 }
 
+/* Bottom ruler strip: baseline, graduated ticks, coordinates + place. */
+.industries__ruler {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-m);
+  margin-top: var(--space-l);
+  padding-top: var(--space-xs);
+  border-top: 1px solid rgba(14, 29, 62, 0.55);
+  color: var(--ink-on-sage);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.industries__ruler::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0.375rem;
+  background-image:
+    repeating-linear-gradient(to right, var(--tick-sage) 0 1px, transparent 1px var(--grid-minor)),
+    repeating-linear-gradient(to right, rgba(14, 29, 62, 0.55) 0 1px, transparent 1px var(--grid-major));
+  background-repeat: repeat-x, repeat-x;
+  background-size:
+    100% 0.1875rem,
+    100% 0.375rem;
+  content: '';
+  pointer-events: none;
+}
+
+.industries__ruler-label {
+  min-width: 0;
+}
+
 @media (max-width: 1040px) {
   .industries__title,
   .industries__intro {
@@ -124,23 +239,39 @@
   }
 
   .sector {
-    padding: var(--space-m) 0 0;
-    border-left: 0;
+    padding: calc(var(--station-band) + var(--space-m)) 0 0;
   }
 
   .sector + .sector {
     padding-left: 0;
-    border-left: 0;
   }
 
   .sector:nth-child(even) {
     padding-left: var(--space-m);
-    border-left: 1px solid rgba(14, 29, 62, 0.22);
+  }
+
+  .sector:nth-child(odd)::before {
+    content: none;
   }
 
   .sector:nth-child(n + 3) {
     margin-top: var(--space-m);
-    border-top: 1px solid rgba(14, 29, 62, 0.3);
+  }
+
+  /* Second row gets its own baseline, with station squares riding it. */
+  .sector:nth-child(n + 3)::after {
+    position: absolute;
+    top: var(--station-band);
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: rgba(14, 29, 62, 0.55);
+    content: '';
+    pointer-events: none;
+  }
+
+  .sector:nth-child(odd)::after {
+    right: calc(-1 * var(--space-m));
   }
 
   .sector__label {
@@ -155,12 +286,32 @@
 
   .sector:nth-child(even) {
     padding-left: 0;
-    border-left: 0;
   }
 
   .sector + .sector {
     margin-top: var(--space-m);
-    padding-top: var(--space-m);
-    border-top: 1px solid rgba(14, 29, 62, 0.3);
+  }
+
+  .sector + .sector::before {
+    content: none;
+  }
+
+  /* Every stacked sector carries its own baseline. */
+  .sector + .sector::after {
+    position: absolute;
+    top: var(--station-band);
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: rgba(14, 29, 62, 0.55);
+    content: '';
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .industries__ruler {
+    gap: var(--space-3xs) var(--space-s);
+    margin-top: var(--space-m);
   }
 }

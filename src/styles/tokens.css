@@ -68,4 +68,33 @@
   --dur-slow: 520ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* MOTION — scroll-linked (docs/PARALLAX_PLAN.md) */
+  --parallax-hero-far: 22px;
+  --parallax-hero-mid: 6px;
+  --parallax-hero-near: -18px;
+  --parallax-plate: 12px;
+  --parallax-plate-image: 8px;
+  --parallax-plate-zoom: 1.06;
+  --parallax-poster: 10px;
+  --parallax-ribbon-shift: -4%;
+
+  /* PRINT & DRAFTING (DESIGN.md) */
+  --grid-minor: 1.5rem;
+  --grid-major: 6rem;
+  --grid-ink-minor: rgba(245, 243, 238, 0.05);
+  --grid-ink-major: rgba(245, 243, 238, 0.085);
+  --grid-paper-minor: rgba(14, 29, 62, 0.045);
+  --grid-paper-major: rgba(14, 29, 62, 0.075);
+  --grid-sage-minor: rgba(14, 29, 62, 0.045);
+  --grid-sage-major: rgba(14, 29, 62, 0.08);
+  --tick-paper: rgba(14, 29, 62, 0.34);
+  --tick-ink: rgba(245, 243, 238, 0.34);
+  --tick-sage: rgba(14, 29, 62, 0.38);
+  --ghost-paper: rgba(14, 29, 62, 0.05);
+  --ghost-ink: rgba(245, 243, 238, 0.055);
+  --ghost-sage: rgba(14, 29, 62, 0.06);
+  --mark-size: 0.625rem;
+  --paper-grain: url('../assets/textures/paper-grain.svg');
+  --grain-on-ink: url('../assets/textures/ink-grain.svg');
 }
