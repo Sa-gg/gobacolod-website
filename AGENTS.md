@@ -37,7 +37,8 @@
 
 ## Deployment
 
-- Pushes to `main` deploy the production build to GitHub Pages through `.github/workflows/deploy.yml`.
-- `vite.config.ts` reads `VITE_BASE_PATH` for the repository base path (default `/`). The workflow sets `/gobacolod-website/`.
-- Canonical and Open Graph URLs live in `index.html`; update them if the site moves to a custom domain.
+- Hosted on Netlify at `https://gobacolod.netlify.app/` (Netlify project `gobacolod`, linked to this repository's `main` branch).
+- Build config lives in `netlify.toml`: `npm run check` → publish `dist`, Node 22, SPA fallback, security headers, long-lived hashed-asset caching. Pushes to `main` build and publish automatically; pull requests get deploy previews.
+- Do not add GitHub Pages workflows or base-path workarounds. The site is served from the domain root (`vite.config.ts` has no custom `base`).
+- Canonical, Open Graph, JSON-LD, `public/robots.txt`, and `public/sitemap.xml` URLs point to `https://gobacolod.netlify.app/`; update them together if a custom domain is attached. Netlify project settings/links live in Netlify, not in this repo.
 - When branding changes, regenerate `public/og-image.png` from the updated hero and keep `public/favicon.png`, app icons, and `site.webmanifest` in sync.

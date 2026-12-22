@@ -1,4 +1,4 @@
-# Contact form
+﻿# Contact form
 
 The contact form in `src/components/Contact.tsx` is **frontend-only**. It does not transmit or store data on a server.
 
@@ -7,7 +7,7 @@ The contact form in `src/components/Contact.tsx` is **frontend-only**. It does n
 1. Native HTML validation checks required fields and the email format before the submit handler runs.
 2. On a valid submit, `buildMailtoUrl()` in `src/lib/mailto.ts` composes a `mailto:` URL:
    - To: `VITE_CONTACT_EMAIL` or the fallback `hello@gobacolod.com`
-   - Subject: `Project inquiry — {organization or name}`
+   - Subject: `Project inquiry â€” {organization or name}`
    - Body: name, organization, email, starting point, and the problem description
 3. The browser opens the visitor's default email app with the message ready to review and send.
 4. A status message is announced through `role="status"` with a direct-email fallback. If the visitor has no mail handler configured, they can still email the address shown in the contact section.
@@ -44,7 +44,7 @@ To send submissions without relying on the visitor's email client:
 2. Keep secrets and provider keys on the server (or in the form provider's dashboard). Do not put private API keys in `VITE_*` variables; Vite inlines those into the client bundle.
 3. In `Contact.tsx`, replace the `window.location.href = buildMailtoUrl(...)` call with an async `fetch`:
    - Disable the submit button and set `aria-busy="true"` while in flight; reserve its size so the layout does not jump.
-   - On success, show a specific confirmation in the existing status region (for example, "Thanks — your brief was sent. We'll reply by email.") and reset the form.
+   - On success, show a specific confirmation in the existing status region (for example, "Thanks â€” your brief was sent. We'll reply by email.") and reset the form.
    - On failure, keep the visitor's input and show an error with the direct email address as a fallback.
    - Guard against double submits and preserve keyboard focus.
 4. Add server-side validation (types, lengths, email format), sanitization, rate limiting, and spam protection (honeypot field, CAPTCHA/Turnstile, or provider-side filtering). Never trust client-side validation alone.
@@ -56,5 +56,4 @@ To send submissions without relying on the visitor's email client:
 | Variable | Default | Purpose |
 |---|---|---|
 | `VITE_CONTACT_EMAIL` | `hello@gobacolod.com` | Destination address for the mailto form and displayed email link |
-| `VITE_BASE_PATH` | `/` | Set to `/gobacolod-website/` for the GitHub Pages build |
-| `VITE_SITE_URL` | `https://sa-gg.github.io/gobacolod-website/` | Site URL stored in `site.url` (update canonical/OG tags in `index.html` separately when moving to a custom domain) |
+| `VITE_SITE_URL` | `https://gobacolod.netlify.app/` | Site URL stored in `site.url` (update canonical/OG tags in `index.html`, `public/robots.txt`, and `public/sitemap.xml` together when moving to a custom domain) |

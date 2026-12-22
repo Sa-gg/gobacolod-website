@@ -2,14 +2,14 @@
 
 The landing page for **GoBacolod**, a software solutions studio based in Bacolod, Philippines. It presents custom software, business systems, web applications, education technology, information systems, and automation for businesses, schools, NGOs, and public institutions.
 
-**Live site (GitHub Pages):** https://sa-gg.github.io/gobacolod-website/
+**Live site (Netlify):** https://gobacolod.netlify.app/
 
 ## Stack
 
 - [Vite 8](https://vite.dev/) + [React 19](https://react.dev/) + TypeScript
 - Hand-authored CSS with design tokens (no Tailwind, no UI kit, no animation library)
 - Self-hosted fonts: Space Grotesk Variable, Inter Variable, IBM Plex Mono (Latin WOFF2 subsets, ~100 KB total)
-- GitHub Actions → GitHub Pages
+- GitHub → Netlify continuous deployment (`netlify.toml`)
 
 ## Quick start
 
@@ -42,7 +42,7 @@ Design direction in one line: **warm paper, deep navy ink, brand orange, sage an
 
 ```text
 gobacolod/
-├── .github/workflows/deploy.yml     # GitHub Pages deployment
+├── netlify.toml                     # Netlify build, SPA fallback, headers, caching
 ├── .opencode/skills/
 │   ├── frontend-design/             # Anthropic frontend-design skill + license
 │   ├── parallax-scroll/             # Installed parallax skill + source/license/project notes
@@ -133,31 +133,21 @@ These are functional but must be reviewed by the owner:
 
 - **Contact email:** `hello@gobacolod.com` is a placeholder default. Set `VITE_CONTACT_EMAIL` to a real, monitored inbox or update the fallback in `src/data/site.ts`, `index.html` (`noscript` block), and `docs/CONTACT_FORM.md`.
 - **Social links:** GitHub points to `https://github.com/Sa-gg`; LinkedIn points to `https://www.linkedin.com/in/patricksagum`. Replace them with company profiles if preferred.
-- **Canonical / OG / sitemap URL:** all assume `https://sa-gg.github.io/gobacolod-website/`. Update those absolute URLs and `public/robots.txt`, `public/sitemap.xml`, and `index.html` if the site moves to a custom domain.
+- **Canonical / OG / sitemap URL:** all point to `https://gobacolod.netlify.app/`. Update those absolute URLs in `index.html`, `public/robots.txt`, `public/sitemap.xml`, and `src/data/site.ts` if the site moves to a custom domain (then add the domain in Netlify and update DNS).
 
 ## Contact form
 
 The form is frontend-only and opens the visitor's email app with a prefilled project brief. It does not send or store data. Native validation, required fields, status announcements, and the fallback email address are already wired up. See [`docs/CONTACT_FORM.md`](docs/CONTACT_FORM.md) for all integration requirements before replacing the mailto flow with a backend or form provider.
 
-## Deployment (GitHub Pages)
+## Deployment (Netlify)
 
-The workflow at `.github/workflows/deploy.yml` runs on every push to `main`:
+The site is hosted on Netlify at **https://gobacolod.netlify.app/** (Netlify project `gobacolod`, served from the domain root).
 
-1. `npm ci`
-2. `npm run check` with `VITE_BASE_PATH=/gobacolod-website/`
-3. Uploads `dist/` as a Pages artifact
-4. Deploys to GitHub Pages
-
-Repository setup required once: **Settings → Pages → Build and deployment → Source: GitHub Actions** (or `POST /repos/Sa-gg/gobacolod-website/pages` with `{"build_type":"workflow"}`).
-
-To verify the subpath build locally (PowerShell):
-
-```powershell
-$env:VITE_BASE_PATH='/gobacolod-website/'; npm run check; npm run preview
-# open http://localhost:4173/gobacolod-website/
-```
-
-For local development, leave `VITE_BASE_PATH` unset so assets resolve from `/`.
+- **Continuous deployment:** the Netlify project is linked to this GitHub repository's `main` branch. Every push builds with `npm run check` on Node 22 and publishes `dist/`. Pull requests receive deploy previews.
+- **Configuration:** [`netlify.toml`](netlify.toml) defines the build command, Node version, SPA fallback (`/* → /index.html 200`), security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), and cache headers (hashed `/assets/*` immutable for one year; icons/OG cached for one day).
+- **GitHub Pages:** the previous Pages workflow was removed and the GitHub Pages site was unpublished so there is a single hosting target.
+- **Manual deploy (optional):** `npm run check` then `netlify deploy --prod --dir=dist` from a logged-in Netlify CLI. Normal workflow is git push only.
+- **Custom domain:** add the domain in Netlify → Domain management, then update canonical/OG/JSON-LD URLs in `index.html`, `public/robots.txt`, `public/sitemap.xml`, and `src/data/site.ts` together.
 
 ## Accessibility and performance notes
 
