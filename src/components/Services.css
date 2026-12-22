@@ -1,4 +1,4 @@
-.services {
+﻿.services {
   border-top: 1px solid var(--line);
 }
 
@@ -78,7 +78,7 @@
 }
 
 .service-tab[aria-selected='true'] .service-tab__code {
-  color: var(--terracotta);
+  color: var(--accent);
 }
 
 .service-tab__name {
@@ -104,8 +104,8 @@
 }
 
 .service-tab[aria-selected='true'] .service-tab__marker {
-  border-color: var(--terracotta);
-  background: var(--terracotta);
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
 .service-panel {
@@ -133,7 +133,7 @@
   left: 0;
   width: 5rem;
   height: 0.25rem;
-  background: var(--terracotta);
+  background: var(--accent);
   content: '';
 }
 
@@ -172,7 +172,7 @@
 }
 
 .service-panel__label {
-  color: var(--terracotta);
+  color: var(--accent);
 }
 
 .service-panel__list {
@@ -217,8 +217,8 @@
 }
 
 .service-panel .text-link:hover {
-  color: var(--terracotta);
-  text-decoration-color: var(--terracotta);
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 .service-panel:focus-visible {

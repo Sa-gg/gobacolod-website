@@ -1,5 +1,5 @@
 import beehiveImage from '../assets/work/beehive-pos.jpg'
-import parflyImage from '../assets/work/parfly-home.jpg'
+import schoolErpImage from '../assets/work/school-erp-login.jpg'
 
 export type NavItem = {
   label: string
@@ -34,17 +34,24 @@ export type Principle = {
   description: string
 }
 
+export type ProjectModule = {
+  name: string
+  role: string
+}
+
 export type Project = {
   id: string
   index: string
   title: string
   type: string
   description: string
+  modules?: ProjectModule[]
   highlights: string[]
   tech: string[]
-  liveUrl: string
-  liveLabel: string
-  sourceUrl: string
+  liveUrl?: string
+  liveLabel?: string
+  sourceUrl?: string
+  status?: string
   image: string
   imageAlt: string
   caption: string
@@ -270,8 +277,30 @@ export const principles: Principle[] = [
 
 export const projects: Project[] = [
   {
-    id: 'beehive',
+    id: 'school-erp',
     index: '01',
+    title: 'School ERP Suite',
+    type: 'Connected school operations for Philippine junior high schools',
+    description:
+      'A four-part school ERP suite for Philippine public junior high schools — bringing enrollment, sectioning, learning, remediation, timetabling, and official class records into one connected ecosystem.',
+    modules: [
+      { name: 'EnrollPro', role: 'Enrollment, sectioning, learner records, and School Form 1' },
+      { name: 'AIMS', role: 'Learning materials, AI-assisted quizzes, mastery locks, and interventions' },
+      { name: 'ATLAS', role: 'Automated timetabling, faculty loading, and room allocation' },
+      { name: 'SMART', role: 'Quarterly grades, attendance, and School Form 5' },
+    ],
+    highlights: [],
+    tech: ['React', 'TypeScript', 'Express', 'Prisma', 'PostgreSQL'],
+    status:
+      'Intended for rollout at Hinigaran National High School and Pulupandan National High School',
+    image: schoolErpImage,
+    imageAlt:
+      'EnrollPro login screen for Hinigaran National High School listing the connected EnrollPro, AIMS, ATLAS, and SMART systems',
+    caption: 'ENROLLPRO LOGIN / CONNECTED SCHOOL SYSTEMS',
+  },
+  {
+    id: 'beehive',
+    index: '02',
     title: 'Beehive',
     type: 'Restaurant POS & management system',
     description:
@@ -289,27 +318,6 @@ export const projects: Project[] = [
     imageAlt:
       'Beehive restaurant point-of-sale interface showing a product menu and order controls',
     caption: 'BEEHIVE / RESTAURANT POS INTERFACE',
-  },
-  {
-    id: 'parfly',
-    index: '02',
-    title: 'Parfly',
-    type: 'Courier management platform',
-    description:
-      'A delivery platform with customer and driver apps plus a web admin panel. It brings bookings, driver workflows, role-based access, and live parcel tracking together in one courier platform.',
-    highlights: [
-      'Customer and driver mobile apps',
-      'Web admin dashboard',
-      'Live tracking and status updates',
-    ],
-    tech: ['React', 'React Native', 'Node.js', 'PostgreSQL'],
-    liveUrl: 'https://parfly.netlify.app',
-    liveLabel: 'Open live app',
-    sourceUrl: 'https://github.com/Sa-gg/Parfly',
-    image: parflyImage,
-    imageAlt:
-      'Parfly landing page with the headline Deliver Faster and an illustration of a courier on a scooter',
-    caption: 'PARFLY / LIVE LANDING PAGE',
   },
 ]
 

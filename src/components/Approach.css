@@ -1,4 +1,4 @@
-.approach {
+﻿.approach {
   --approach-grid: rgba(245, 243, 238, 0.035);
   --rail-gap: clamp(var(--space-s), 2.2vw, var(--space-l));
   --rail-line: rgba(245, 243, 238, 0.34);
@@ -80,8 +80,8 @@
 }
 
 .process-step--build .process-step__marker {
-  border-color: var(--terracotta);
-  background: var(--terracotta);
+  border-color: var(--accent);
+  background: var(--accent);
   color: var(--ink);
 }
 
@@ -110,7 +110,7 @@
 }
 
 .process-step__output .mono-label {
-  color: var(--terracotta);
+  color: var(--accent);
 }
 
 .process-step__output p {

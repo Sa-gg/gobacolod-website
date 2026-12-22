@@ -1,4 +1,4 @@
-.industries {
+﻿.industries {
   background: var(--sage);
   color: var(--ink);
 }
@@ -28,7 +28,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: clamp(var(--space-xl), 5vw, var(--space-2xl));
-  border-top: 1px solid rgba(23, 26, 28, 0.55);
+  border-top: 1px solid rgba(14, 29, 62, 0.55);
 }
 
 .sector {
@@ -40,7 +40,7 @@
 
 .sector + .sector {
   padding-left: var(--space-m);
-  border-left: 1px solid rgba(23, 26, 28, 0.22);
+  border-left: 1px solid rgba(14, 29, 62, 0.22);
 }
 
 .sector:last-child {
@@ -89,12 +89,12 @@
 
 .sector__systems {
   margin-top: var(--space-2xs);
-  border-top: 1px solid rgba(23, 26, 28, 0.5);
+  border-top: 1px solid rgba(14, 29, 62, 0.5);
 }
 
 .sector__systems li {
   padding-block: var(--space-2xs);
-  border-bottom: 1px solid rgba(23, 26, 28, 0.18);
+  border-bottom: 1px solid rgba(14, 29, 62, 0.18);
   color: var(--ink);
   font-size: var(--step--1);
   font-weight: 500;
@@ -135,12 +135,12 @@
 
   .sector:nth-child(even) {
     padding-left: var(--space-m);
-    border-left: 1px solid rgba(23, 26, 28, 0.22);
+    border-left: 1px solid rgba(14, 29, 62, 0.22);
   }
 
   .sector:nth-child(n + 3) {
     margin-top: var(--space-m);
-    border-top: 1px solid rgba(23, 26, 28, 0.3);
+    border-top: 1px solid rgba(14, 29, 62, 0.3);
   }
 
   .sector__label {
@@ -161,6 +161,6 @@
   .sector + .sector {
     margin-top: var(--space-m);
     padding-top: var(--space-m);
-    border-top: 1px solid rgba(23, 26, 28, 0.3);
+    border-top: 1px solid rgba(14, 29, 62, 0.3);
   }
 }

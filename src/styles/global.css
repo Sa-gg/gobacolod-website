@@ -1,4 +1,4 @@
-/* Reset, base typography, shared layout and controls */
+﻿/* Reset, base typography, shared layout and controls */
 
 *,
 *::before,
@@ -81,7 +81,7 @@ p {
 }
 
 ::selection {
-  background: var(--terracotta);
+  background: var(--accent);
   color: var(--ink);
 }
 
@@ -198,17 +198,17 @@ p {
 
 .button--primary {
   border-color: var(--ink);
-  background: var(--terracotta);
+  background: var(--accent);
   color: var(--ink);
 }
 
 .button--primary:hover {
-  background: var(--terracotta-hover);
+  background: var(--accent-hover);
   transform: translateY(-1px);
 }
 
 .button--primary:active {
-  background: var(--terracotta);
+  background: var(--accent);
 }
 
 .button--outline {
@@ -278,7 +278,7 @@ p {
 
 .text-link:hover {
   color: var(--ink-2);
-  text-decoration-color: var(--terracotta);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
 }
 
@@ -297,8 +297,8 @@ p {
 }
 
 .on-dark .text-link:hover {
-  color: var(--terracotta);
-  text-decoration-color: var(--terracotta);
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 /* Utilities */

@@ -1,24 +1,28 @@
+﻿import logoMarkSrc from '../assets/brand/gobacolod-mark.png'
 import { principles } from '../data/site'
 import './About.css'
 
-function ReachPoster() {
+function BrandPoster() {
   return (
     <div
       className="about__poster"
       role="img"
-      aria-label="Origin and reach mark on a sage panel with Bacolod coordinates: 10.6765 degrees north, 122.9509 degrees east."
+      aria-label="GoBacolod logo mark on a sage blueprint panel with coordinates for Bacolod, Philippines: 10.6765 degrees north, 122.9509 degrees east."
     >
       <div className="about__poster-coords" aria-hidden="true">
         <span>10.6765° N</span>
         <span>122.9509° E</span>
       </div>
 
-      <svg className="about__arcs" viewBox="0 0 520 300" aria-hidden="true" focusable="false">
-        <rect x="46" y="216" width="52" height="52" fill="var(--terracotta)" />
-        <path d="M72 184A84 84 0 0 1 156 268" />
-        <path d="M72 126A142 142 0 0 1 214 268" />
-        <path d="M72 68A200 200 0 0 1 272 268" />
-      </svg>
+      <img
+        className="about__poster-mark"
+        src={logoMarkSrc}
+        alt=""
+        width={186}
+        height={240}
+        draggable={false}
+        aria-hidden="true"
+      />
 
       <p className="about__poster-caption mono-label" aria-hidden="true">
         Bacolod, Philippines
@@ -36,7 +40,7 @@ export function About() {
             <span>Local roots.</span>
             <span>Digital reach.</span>
           </h2>
-          <ReachPoster />
+          <BrandPoster />
         </div>
 
         <div className="about__content">

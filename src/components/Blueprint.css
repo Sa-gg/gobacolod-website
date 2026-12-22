@@ -1,4 +1,4 @@
-.blueprint {
+﻿.blueprint {
   --blueprint-grid: rgba(245, 243, 238, 0.055);
   --blueprint-wire: rgba(245, 243, 238, 0.52);
 
@@ -188,7 +188,7 @@
 }
 
 .blueprint__node-code {
-  color: var(--terracotta);
+  color: var(--accent);
   font-family: var(--font-mono);
   font-size: clamp(var(--step--2), 2.1cqw, var(--step--1));
   font-weight: 500;
@@ -226,7 +226,7 @@
   padding: var(--space-2xs) var(--space-xs);
   border: 1px solid var(--ink);
   border-radius: var(--radius);
-  background: var(--terracotta);
+  background: var(--accent);
   color: var(--ink);
   transform: translate(-50%, -50%);
   animation: blueprint-block-in 420ms 500ms var(--ease-out) both;
@@ -259,14 +259,15 @@
   width: 17%;
   aspect-ratio: 1;
   place-items: center;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--terracotta);
+  background: var(--paper);
   animation: blueprint-block-in 480ms 220ms var(--ease-out) both;
 }
 
 .blueprint__mark {
-  width: 58%;
-  height: 58%;
+  width: auto;
+  height: 68%;
 }
 
 .blueprint__coords {

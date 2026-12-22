@@ -1,4 +1,4 @@
-.about__grid {
+﻿.about__grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: start;
@@ -29,12 +29,12 @@
   aspect-ratio: 520 / 300;
   margin-top: var(--space-xl);
   overflow: hidden;
-  border: 1px solid rgba(23, 26, 28, 0.14);
+  border: 1px solid rgba(14, 29, 62, 0.14);
   border-radius: var(--radius);
   background-color: var(--sage-tint);
   background-image:
-    linear-gradient(rgba(23, 26, 28, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23, 26, 28, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(14, 29, 62, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(14, 29, 62, 0.055) 1px, transparent 1px);
   background-size: var(--space-l) var(--space-l);
 }
 
@@ -53,18 +53,13 @@
   line-height: 1.4;
 }
 
-.about__arcs {
+.about__poster-mark {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.about__arcs path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 6;
-  stroke-linecap: butt;
+  bottom: var(--space-s);
+  left: clamp(var(--space-m), 5vw, var(--space-xl));
+  z-index: 1;
+  width: auto;
+  height: 58%;
 }
 
 .about__poster-caption {

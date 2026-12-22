@@ -1,36 +1,22 @@
+﻿import markLightImg from '../assets/brand/gobacolod-mark-light.png'
+import markImg from '../assets/brand/gobacolod-mark.png'
+import wordmarkLightImg from '../assets/brand/gobacolod-wordmark-light.png'
+import wordmarkImg from '../assets/brand/gobacolod-wordmark.png'
 import './Logo.css'
-
-type LogoMarkProps = {
-  className?: string
-  squareFill?: string
-}
 
 type LogoProps = {
   className?: string
   onClick?: () => void
+  tone?: 'default' | 'light'
 }
 
 /**
- * Origin / reach mark: a terracotta square (the root) with two quarter-arcs
- * radiating outward (the reach). See DESIGN.md.
+ * GoBacolod logo lockup. Uses the supplied brand artwork, processed to
+ * transparent PNGs (and a light-wordmark variant for the ink footer).
  */
-export function LogoMark({ className, squareFill = 'var(--terracotta)' }: LogoMarkProps) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 40 40"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <rect x="2" y="26" width="12" height="12" fill={squareFill} />
-      <path d="M8 14A18 18 0 0 1 26 32" stroke="currentColor" strokeWidth="3.2" />
-      <path d="M8 4A28 28 0 0 1 36 32" stroke="currentColor" strokeWidth="3.2" />
-    </svg>
-  )
-}
+export function Logo({ className, onClick, tone = 'default' }: LogoProps) {
+  const isLight = tone === 'light'
 
-export function Logo({ className, onClick }: LogoProps) {
   return (
     <a
       className={['logo', className].filter(Boolean).join(' ')}
@@ -38,10 +24,22 @@ export function Logo({ className, onClick }: LogoProps) {
       aria-label="GoBacolod home"
       onClick={onClick}
     >
-      <LogoMark className="logo__mark" />
-      <span className="logo__word" aria-hidden="true">
-        GoBacolod
-      </span>
+      <img
+        className="logo__mark"
+        src={isLight ? markLightImg : markImg}
+        alt=""
+        width={186}
+        height={240}
+        draggable={false}
+      />
+      <img
+        className="logo__wordmark"
+        src={isLight ? wordmarkLightImg : wordmarkImg}
+        alt=""
+        width={409}
+        height={65}
+        draggable={false}
+      />
     </a>
   )
 }

@@ -3,27 +3,28 @@
   align-items: center;
   gap: var(--space-2xs);
   width: fit-content;
-  color: currentColor;
+  color: inherit;
   text-decoration: none;
 }
 
 .logo__mark {
-  width: var(--space-l);
-  height: var(--space-l);
+  width: auto;
+  height: 2.5rem;
   flex: none;
 }
 
-.logo__word {
-  font-family: var(--font-display);
-  font-size: var(--step-1);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1;
+.logo__wordmark {
+  width: auto;
+  height: 1.375rem;
+  flex: none;
 }
 
 @media (max-width: 400px) {
   .logo__mark {
-    width: calc(var(--space-l) - var(--space-3xs));
-    height: calc(var(--space-l) - var(--space-3xs));
+    height: 2.25rem;
+  }
+
+  .logo__wordmark {
+    height: 1.25rem;
   }
 }

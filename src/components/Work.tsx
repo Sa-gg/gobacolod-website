@@ -46,27 +46,53 @@ function ExternalLink({ href, children, withIcon = false }: ExternalLinkProps) {
 }
 
 function ProjectDetails({ project }: { project: Project }) {
+  const hasActions = Boolean(project.liveUrl || project.sourceUrl)
+
   return (
     <>
       <p className="work__description">{project.description}</p>
 
-      <ul className="work__highlights" aria-label={`${project.title} highlights`}>
-        {project.highlights.map((highlight) => (
-          <li key={highlight}>{highlight}</li>
-        ))}
-      </ul>
+      {project.modules && project.modules.length > 0 ? (
+        <ul className="work__modules" aria-label={`${project.title} modules`}>
+          {project.modules.map((module) => (
+            <li key={module.name}>
+              <span className="work__module-name">{module.name}</span>
+              <span className="work__module-role">{module.role}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="work__highlights" aria-label={`${project.title} highlights`}>
+          {project.highlights.map((highlight) => (
+            <li key={highlight}>{highlight}</li>
+          ))}
+        </ul>
+      )}
 
       <div className="work__meta">
         <span className="mono-label">Built with</span>
         <p className="work__tech">{project.tech.join(' / ')}</p>
       </div>
 
-      <div className="work__actions">
-        <ExternalLink href={project.liveUrl} withIcon>
-          {project.liveLabel}
-        </ExternalLink>
-        <ExternalLink href={project.sourceUrl}>View source</ExternalLink>
-      </div>
+      {project.status && (
+        <p className="work__status">
+          <span className="work__status-mark" aria-hidden="true" />
+          {project.status}
+        </p>
+      )}
+
+      {hasActions && (
+        <div className="work__actions">
+          {project.liveUrl && (
+            <ExternalLink href={project.liveUrl} withIcon>
+              {project.liveLabel ?? 'Open live app'}
+            </ExternalLink>
+          )}
+          {project.sourceUrl && (
+            <ExternalLink href={project.sourceUrl}>View source</ExternalLink>
+          )}
+        </div>
+      )}
     </>
   )
 }
@@ -81,20 +107,20 @@ export function Work() {
           </h2>
           <div className="section-head__aside">
             <p className="lead">
-              Two real systems built under the GoBacolod name — one for restaurant operations, one
-              for courier logistics.
+              Two real systems built by GoBacolod — a school ERP suite for public junior high
+              schools and a restaurant operations platform.
             </p>
           </div>
         </div>
 
-        <article className="work-feature" aria-labelledby="project-beehive-title">
+        <article className="work-feature" aria-labelledby="project-school-erp-title">
           <div className="work-feature__visual">
             <ProjectVisual project={featuredProject} />
           </div>
 
           <div className="work-feature__content">
             <p className="mono-label work__kicker">Featured build / {featuredProject.index}</p>
-            <h3 className="work-feature__title" id="project-beehive-title">
+            <h3 className="work-feature__title" id="project-school-erp-title">
               {featuredProject.title}
             </h3>
             <p className="work-feature__type">{featuredProject.type}</p>

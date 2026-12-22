@@ -1,4 +1,4 @@
-import { LogoMark } from './Logo'
+import logoMarkSrc from '../assets/brand/gobacolod-mark.png'
 import './Blueprint.css'
 
 type BlueprintNodeProps = {
@@ -30,7 +30,14 @@ export function Blueprint() {
       aria-label="System map: people and records feed into workflows, which connect to interfaces and insight. Built around how you work, rooted in Bacolod."
     >
       <div className="blueprint__tile" aria-hidden="true">
-        <LogoMark className="blueprint__mark" squareFill="var(--ink)" />
+        <img
+          className="blueprint__mark"
+          src={logoMarkSrc}
+          alt=""
+          width={186}
+          height={240}
+          draggable={false}
+        />
       </div>
 
       <div className="blueprint__panel" aria-hidden="true">

@@ -12,7 +12,7 @@ export function Footer() {
       <div className="container">
         <div className="site-footer__top">
           <div className="site-footer__brand">
-            <Logo />
+            <Logo tone="light" />
             <p className="site-footer__tagline">Local roots. Digital reach.</p>
             <p className="site-footer__blurb">
               Custom software, web platforms, and digital systems for organizations that need them

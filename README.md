@@ -28,29 +28,38 @@ Other scripts: `npm run build`, `npm run typecheck`, `npm run lint`.
 
 | File | Purpose |
 |---|---|
-| [`DESIGN.md`](DESIGN.md) | Visual source of truth: “Civic Modernist Blueprint” direction, color, type, spacing, layout, section plans, motion, review checklist |
+| [`DESIGN.md`](DESIGN.md) | Visual source of truth: “Civic Modernist Blueprint” direction, brand assets, color, type, spacing, layout, section plans, motion, review checklist |
 | [`AGENTS.md`](AGENTS.md) | Project rules for AI coding agents |
-| [`.opencode/skills/frontend-design/SKILL.md`](.opencode/skills/frontend-design/SKILL.md) | Anthropic Frontend Design skill, installed for OpenCode (`@frontend-design`); license in the same folder |
+| [`.opencode/skills/README.md`](.opencode/skills/README.md) | Installed OpenCode skills and when to combine them |
+| [`.opencode/skills/frontend-design/SKILL.md`](.opencode/skills/frontend-design/SKILL.md) | Anthropic Frontend Design skill (`@frontend-design`); license in the same folder |
+| [`.opencode/skills/parallax-scroll/SKILL.md`](.opencode/skills/parallax-scroll/SKILL.md) | Parallax & scroll effects skill from `Intense-Visions/harness-engineering`; local project notes in `PROJECT-NOTES.md`, source/license in `SOURCE.md` + `LICENSE.txt` |
+| [`docs/PARALLAX_PLAN.md`](docs/PARALLAX_PLAN.md) | Proposal for restrained, CSS-only scroll motion (not implemented yet) |
 | [`docs/CONTACT_FORM.md`](docs/CONTACT_FORM.md) | Current contact-form behavior and backend integration requirements |
 
-Design direction in one line: **warm paper, ink, terracotta, sage and stone; Space Grotesk / Inter / IBM Plex Mono; editorial 12-column layouts; a hero built around an original system-map composition; no SaaS card grids, fake dashboards, or generic gradients.**
+Design direction in one line: **warm paper, deep navy ink, brand orange, sage and stone; Space Grotesk / Inter / IBM Plex Mono; the supplied GoBacolod pin mark and wordmark; editorial 12-column layouts; a hero built around an original system-map composition; no SaaS card grids, fake dashboards, or generic gradients.**
 
 ## Project structure
 
 ```text
 gobacolod/
 ├── .github/workflows/deploy.yml     # GitHub Pages deployment
-├── .opencode/skills/frontend-design # Installed frontend-design skill + license
+├── .opencode/skills/
+│   ├── frontend-design/             # Anthropic frontend-design skill + license
+│   ├── parallax-scroll/             # Installed parallax skill + source/license/project notes
+│   └── README.md                    # When to load which skill
 ├── AGENTS.md
 ├── DESIGN.md
-├── docs/CONTACT_FORM.md
-├── public/                          # favicon, app icons, manifest, OG image, robots, sitemap
+├── docs/
+│   ├── CONTACT_FORM.md              # Form behavior + backend integration requirements
+│   └── PARALLAX_PLAN.md             # Parallax & scroll motion proposal
+├── public/                          # favicon.png, app icons, manifest, OG image, robots, sitemap
 ├── src/
 │   ├── assets/
+│   │   ├── brand/                   # supplied logo artwork → transparent mark/wordmark PNGs
 │   │   ├── fonts/                   # self-hosted Latin WOFF2 files + OFL licenses
-│   │   └── work/                    # real project screenshots (Beehive, Parfly)
+│   │   └── work/                    # real project screenshots (School ERP login, Beehive POS)
 │   ├── components/                  # Header, Hero, Blueprint, Services, Industries, Work,
-│   │   │                            # Approach, About, Contact, Footer, Logo, Icons
+│   │                                # Approach, About, Contact, Footer, Logo, Icons
 │   ├── data/site.ts                 # all copy/content, links, services, projects, process
 │   ├── hooks/useBacolodTime.ts      # live Asia/Manila clock
 │   ├── lib/mailto.ts                # project-brief → mailto URL helper
@@ -62,6 +71,18 @@ gobacolod/
 └── vite.config.ts
 ```
 
+## Brand assets and palette
+
+The logo supplied by the owner (orange arc + navy pin mark, "Go" orange / "Bacolod" navy wordmark) was processed from a white-background screenshot into transparent PNGs:
+
+- `src/assets/brand/gobacolod-mark.png` — full-color mark
+- `src/assets/brand/gobacolod-mark-light.png` — navy areas recolored to paper for the navy footer
+- `src/assets/brand/gobacolod-wordmark.png` — full-color wordmark
+- `src/assets/brand/gobacolod-wordmark-light.png` — light wordmark for the navy footer
+- `public/favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` — mark centered on a paper square
+
+Extracted brand colors drive the design tokens: **navy `#0E1D3E`** (primary ink), **orange `#FF6600`** (single accent), warm paper `#F5F3EE`, sage `#A8B6A1`, stone `#DCDAD3`. Do not introduce other oranges/navies or substitute a live-text wordmark.
+
 ## Editing content
 
 All main content lives in [`src/data/site.ts`](src/data/site.ts):
@@ -70,28 +91,41 @@ All main content lives in [`src/data/site.ts`](src/data/site.ts):
 - `sectors` — businesses, education, NGOs, public sector
 - `processSteps` — the five-step approach
 - `principles` — About section principles
-- `projects` — Selected Work entries the owner has approved for display (use `projects[0]` as the featured build; remaining entries render in the alternating `work-list` layout)
+- `projects` — Selected Work entries approved by the owner. `projects[0]` renders as the featured build; later entries render in the alternating rows below. Modules use `name` + `role`; `status` renders as a rollout note; `liveUrl` / `sourceUrl` are optional.
 - `site` — contact email, social links, coordinates
 
-After changing project entries, keep the `project-visual--<id>` hooks and screenshot dimensions (16:10, 1440×900 or larger) in mind. Project screenshots are imported from `src/assets/work/`.
+Project screenshots are imported from `src/assets/work/` and should be 16:10 (1440×900 recommended). Keep the `project-visual--<id>` class hooks.
 
 ## Selected work: sources and accuracy
 
-The work section features two real, verifiable builds from the founder's public repositories. No clients, metrics, testimonials, or results are invented.
+Only two projects are approved for the site. No clients, metrics, testimonials, or results are invented.
 
-| Project | Live | Source | What the page claims (all from the linked repo) |
+| Project | Links | What the page claims | Source of truth |
 |---|---|---|---|
-| Beehive — Restaurant POS & management system | https://beehive-pwa.netlify.app | https://github.com/Sa-gg/beehive-pwa | Offline-first PWA with IndexedDB; POS, orders, inventory, staff roles, sales reporting; server edition used PostgreSQL |
-| Parfly — Courier management platform | https://parfly.netlify.app | https://github.com/Sa-gg/Parfly | Customer and driver apps, web admin panel, role-based access, live parcel tracking |
+| **School ERP Suite** (featured) — EnrollPro, AIMS, ATLAS, SMART | No public links (repos and deployments are private/internal) | Four connected systems: EnrollPro (enrollment, sectioning, learner records, School Form 1); AIMS (learning materials, AI-assisted quizzes, mastery locks, interventions); ATLAS (automated timetabling, faculty loading, room allocation); SMART (quarterly grades, attendance, School Form 5). **Intended for rollout** at Hinigaran National High School and Pulupandan National High School. Stack: React, TypeScript, Express, Prisma, PostgreSQL. | EnrollPro login screenshot + READMEs and system docs in the EnrollPro, AIMS, and ATLAS repositories; integration descriptions from the EnrollPro login screen. |
+| **Beehive** — Restaurant POS & management system | Live: https://beehive-pwa.netlify.app · Source: https://github.com/Sa-gg/beehive-pwa | Offline-first PWA with IndexedDB; POS, orders, inventory, staff roles, sales reporting; server edition used PostgreSQL. | Public Beehive repo READMEs and live POS app. |
 
 Screenshot notes:
 
-- `src/assets/work/beehive-pos.jpg` — captured from the live Beehive POS screen using the public demo account documented in the project README.
-- `src/assets/work/parfly-home.jpg` — captured from the live Parfly landing page.
+- `src/assets/work/school-erp-login.jpg` — EnrollPro login screen for Hinigaran National High School, from the EnrollPro project manual assets; resized/cropped to 1440×900.
+- `src/assets/work/beehive-pos.jpg` — captured from the live Beehive POS screen using the public demo account documented in the Beehive repo README.
 
-Only add another entry if the owner explicitly approves that project for marketing. Update `src/data/site.ts` and re-check live copy/screenshots before adding it.
+Rules:
 
-If any live project changes, re-check the copy in `src/data/site.ts` before launch.
+- The School ERP Suite is **intended for rollout**; never change the copy to say it is live, deployed, or in production at either school without owner confirmation.
+- Do not publish private repository URLs, internal Tailscale hosts, API keys, test accounts, or learner data.
+- Do not add or re-add any other project without explicit owner approval.
+
+## Parallax and scroll motion
+
+A parallax/scroll-motion proposal is documented in [`docs/PARALLAX_PLAN.md`](docs/PARALLAX_PLAN.md). It is **not implemented yet**. The installed `parallax-scroll` skill (see [`.opencode/skills/parallax-scroll/`](.opencode/skills/parallax-scroll/)) governs planning and review:
+
+- native scroll only; no Lenis/GSAP/scrolljacking
+- CSS scroll-driven timelines (`animation-timeline`) as progressive enhancement
+- transform/opacity only; disabled on touch/coarse pointers, ≤900px, and reduced motion
+- moving copy is off-limits; contact and footer stay calm
+
+After approval of a tier in the plan, implement it and update `DESIGN.md`, `README.md`, and the plan status.
 
 ## Placeholder items to confirm before launch
 
@@ -149,4 +183,5 @@ Reviewed in Chrome at 1440, 1100, 1024, 768, 390, and 360 px widths:
 
 - **Space Grotesk**, **Inter**, **IBM Plex Mono** — SIL Open Font License 1.1; Latin WOFF2 subsets copied from Fontsource packages. License texts are in `src/assets/fonts/licenses/`.
 - **Anthropic Frontend Design skill** — installed unchanged from [`anthropics/skills`](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md); license in `.opencode/skills/frontend-design/LICENSE.txt`.
-- Project screenshots and the GoBacolod mark/diagrams are original or captured from the founder's own live projects.
+- **Parallax & Scroll Effects skill** — `design-parallax-scroll` from [`Intense-Visions/harness-engineering`](https://github.com/Intense-Visions/harness-engineering) at commit `daf9bd8aa68a2bf9b2182d726d80dfcaf4468825`; MIT license (Copyright © 2026 Intense Visions, Inc.) in `.opencode/skills/parallax-scroll/LICENSE.txt`; local frontmatter/attribution and `PROJECT-NOTES.md` added.
+- **GoBacolod logo artwork** — supplied by the owner; processed into transparent mark/wordmark assets. Project screenshots are from the owner's own systems or public Beehive app.

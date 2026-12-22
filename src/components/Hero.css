@@ -1,4 +1,4 @@
-.hero {
+﻿.hero {
   position: relative;
   display: flex;
   min-height: clamp(680px, calc(100svh - var(--header-height)), 880px);
@@ -44,7 +44,7 @@
   width: 0.5rem;
   height: 0.5rem;
   flex: none;
-  background: var(--terracotta);
+  background: var(--accent);
   content: '';
 }
 

@@ -32,21 +32,21 @@
   --paper: #f5f3ee;
   --paper-2: #ece9e2;
   --paper-3: #e2ded5;
-  --ink: #171a1c;
-  --ink-2: #4b5052;
-  --ink-3: #62686a;
-  --ink-on-sage: #2b3133;
+  --ink: #0e1d3e;
+  --ink-2: #46526a;
+  --ink-3: #56627a;
+  --ink-on-sage: #1f2d49;
   --ink-inverse: #f5f3ee;
-  --ink-inverse-2: #b8b9b4;
-  --ink-inverse-3: #a3a6a1;
+  --ink-inverse-2: #bec5d3;
+  --ink-inverse-3: #93a0b5;
   --line: #dcdad3;
-  --line-control: #858a8a;
+  --line-control: #748096;
   --line-inverse: rgba(245, 243, 238, 0.18);
-  --terracotta: #e76b3c;
-  --terracotta-hover: #ed7a4e;
+  --accent: #ff6600;
+  --accent-hover: #ff8533;
   --sage: #a8b6a1;
   --sage-tint: #e6eae2;
-  --focus-light: #171a1c;
+  --focus-light: #0e1d3e;
   --focus-dark: #f5f3ee;
 
   /* FORM */
@@ -55,7 +55,7 @@
   --container: 1320px;
   --header-height: 80px;
   --border: 1px solid var(--line);
-  --shadow-overlay: 0 24px 64px rgba(23, 26, 28, 0.16), 0 2px 8px rgba(23, 26, 28, 0.08);
+  --shadow-overlay: 0 24px 64px rgba(14, 29, 62, 0.18), 0 2px 8px rgba(14, 29, 62, 0.08);
 
   /* Structural dimensions */
   --control-height: 48px;
