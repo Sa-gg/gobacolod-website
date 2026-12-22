@@ -1,4 +1,4 @@
-import { navItems, services, site } from '../data/site'
+import { navItems, services, site, socialLinks } from '../data/site'
 import { ArrowUp, ArrowUpRight } from './Icons'
 import { Logo } from './Logo'
 import './Footer.css'
@@ -51,20 +51,15 @@ export function Footer() {
               <li>
                 <a href={`mailto:${site.email}`}>{site.email}</a>
               </li>
-              <li>
-                <a href={site.github} target="_blank" rel="noopener noreferrer">
-                  GitHub
-                  <ArrowUpRight />
-                  <span className="visually-hidden"> (opens in a new tab)</span>
-                </a>
-              </li>
-              <li>
-                <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
-                  LinkedIn
-                  <ArrowUpRight />
-                  <span className="visually-hidden"> (opens in a new tab)</span>
-                </a>
-              </li>
+              {socialLinks.map((social) => (
+                <li key={social.label}>
+                  <a href={social.href} target="_blank" rel="noopener noreferrer">
+                    {social.label}
+                    <ArrowUpRight />
+                    <span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

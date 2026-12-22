@@ -127,12 +127,12 @@ A parallax/scroll-motion proposal is documented in [`docs/PARALLAX_PLAN.md`](doc
 
 After approval of a tier in the plan, implement it and update `DESIGN.md`, `README.md`, and the plan status.
 
-## Placeholder items to confirm before launch
+## Items to confirm before launch
 
 These are functional but must be reviewed by the owner:
 
 - **Contact email:** `hello@gobacolod.com` is a placeholder default. Set `VITE_CONTACT_EMAIL` to a real, monitored inbox or update the fallback in `src/data/site.ts`, `index.html` (`noscript` block), and `docs/CONTACT_FORM.md`.
-- **Social links:** GitHub points to `https://github.com/Sa-gg`; LinkedIn points to `https://www.linkedin.com/in/patricksagum`. Replace them with company profiles if preferred.
+- **Social links:** LinkedIn points to the GoBacolod company page (`https://www.linkedin.com/company/gobacolod/`), Facebook points to the GoBacolod profile (`https://www.facebook.com/profile.php?id=61597746277705`), and GitHub points to `https://github.com/Sa-gg`. `Contact`, `Footer`, and JSON-LD `sameAs` read from the same values in `src/data/site.ts` / `index.html`; update all of them together if these accounts change.
 - **Canonical / OG / sitemap URL:** all point to `https://gobacolod.netlify.app/`. Update those absolute URLs in `index.html`, `public/robots.txt`, `public/sitemap.xml`, and `src/data/site.ts` if the site moves to a custom domain (then add the domain in Netlify and update DNS).
 
 ## Contact form

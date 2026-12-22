@@ -68,12 +68,19 @@ export const site = {
   url: siteUrl,
   email: contactEmail,
   github: 'https://github.com/Sa-gg',
-  linkedin: 'https://www.linkedin.com/in/patricksagum',
+  linkedin: 'https://www.linkedin.com/company/gobacolod/',
+  facebook: 'https://www.facebook.com/profile.php?id=61597746277705',
   coordinates: {
-    lat: '10.6765Â° N',
-    lng: '122.9509Â° E',
+    lat: '10.6765° N',
+    lng: '122.9509° E',
   },
 }
+
+export const socialLinks = [
+  { label: 'LinkedIn', href: site.linkedin },
+  { label: 'Facebook', href: site.facebook },
+  { label: 'GitHub', href: site.github },
+]
 
 export const navItems: NavItem[] = [
   { label: 'Services', href: '#services' },
@@ -114,7 +121,7 @@ export const services: Service[] = [
     code: 'S.03',
     name: 'Web Applications & Platforms',
     description:
-      'We build fast, dependable web applications for customers, partners, and staff â€” from public portals and booking platforms to the internal tools that keep daily work moving.',
+      'We build fast, dependable web applications for customers, partners, and staff — from public portals and booking platforms to the internal tools that keep daily work moving.',
     deliverables: [
       'Customer, member, and staff portals',
       'Booking, ordering, and payment flows',
@@ -282,7 +289,7 @@ export const projects: Project[] = [
     title: 'School ERP Suite',
     type: 'Connected school operations for Philippine junior high schools',
     description:
-      'A four-part school ERP suite for Philippine public junior high schools â€” bringing enrollment, sectioning, learning, remediation, timetabling, and official class records into one connected ecosystem.',
+      'A four-part school ERP suite for Philippine public junior high schools — bringing enrollment, sectioning, learning, remediation, timetabling, and official class records into one connected ecosystem.',
     modules: [
       { name: 'EnrollPro', role: 'Enrollment, sectioning, learner records, and School Form 1' },
       { name: 'AIMS', role: 'Learning materials, AI-assisted quizzes, mastery locks, and interventions' },
@@ -304,7 +311,7 @@ export const projects: Project[] = [
     title: 'Beehive',
     type: 'Restaurant POS & management system',
     description:
-      'A complete restaurant operations system covering point of sale, orders, inventory, staff roles, and sales reporting. Its offline-first PWA edition keeps working data on the device, so a cafÃ© or restaurant can keep serving when the connection drops.',
+      'A complete restaurant operations system covering point of sale, orders, inventory, staff roles, and sales reporting. Its offline-first PWA edition keeps working data on the device, so a café or restaurant can keep serving when the connection drops.',
     highlights: [
       'Offline-first PWA with on-device data',
       'POS, orders, and kitchen flow',

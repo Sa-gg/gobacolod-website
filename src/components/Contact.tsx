@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { site } from '../data/site'
+import { site, socialLinks } from '../data/site'
 import { buildMailtoUrl } from '../lib/mailto'
 import { ArrowUpRight } from './Icons'
 import './Contact.css'
@@ -57,30 +57,20 @@ export function Contact() {
           <div className="contact__socials">
             <p className="mono-label contact__label">Elsewhere</p>
             <ul className="contact__social-list">
-              <li>
-                <a
-                  className="text-link"
-                  href={site.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GitHub
-                  <ArrowUpRight />
-                  <span className="visually-hidden"> (opens in a new tab)</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  className="text-link"
-                  href={site.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  LinkedIn
-                  <ArrowUpRight />
-                  <span className="visually-hidden"> (opens in a new tab)</span>
-                </a>
-              </li>
+              {socialLinks.map((social) => (
+                <li key={social.label}>
+                  <a
+                    className="text-link"
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {social.label}
+                    <ArrowUpRight />
+                    <span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 

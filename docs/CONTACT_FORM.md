@@ -7,7 +7,7 @@ The contact form in `src/components/Contact.tsx` is **frontend-only**. It does n
 1. Native HTML validation checks required fields and the email format before the submit handler runs.
 2. On a valid submit, `buildMailtoUrl()` in `src/lib/mailto.ts` composes a `mailto:` URL:
    - To: `VITE_CONTACT_EMAIL` or the fallback `hello@gobacolod.com`
-   - Subject: `Project inquiry â€” {organization or name}`
+   - Subject: `Project inquiry — {organization or name}`
    - Body: name, organization, email, starting point, and the problem description
 3. The browser opens the visitor's default email app with the message ready to review and send.
 4. A status message is announced through `role="status"` with a direct-email fallback. If the visitor has no mail handler configured, they can still email the address shown in the contact section.
@@ -25,7 +25,7 @@ Fields:
 ## Before launch
 
 - **Confirm the inbox.** `hello@gobacolod.com` is a placeholder default. Set `VITE_CONTACT_EMAIL` to a monitored address, or update the fallback in `src/data/site.ts`, `index.html` (`noscript` link), and this document.
-- Review the placeholder social links in `src/data/site.ts` (`github.com/Sa-gg`, `linkedin.com/in/patricksagum`).
+- Confirm the social links in `src/data/site.ts` and matching JSON-LD `sameAs` in `index.html`: LinkedIn (`https://www.linkedin.com/company/gobacolod/`), Facebook (`https://www.facebook.com/profile.php?id=61597746277705`), and GitHub (`https://github.com/Sa-gg`). `Contact` and `Footer` read from the shared `socialLinks` array.
 
 ## Adding a real backend or form service
 
@@ -44,7 +44,7 @@ To send submissions without relying on the visitor's email client:
 2. Keep secrets and provider keys on the server (or in the form provider's dashboard). Do not put private API keys in `VITE_*` variables; Vite inlines those into the client bundle.
 3. In `Contact.tsx`, replace the `window.location.href = buildMailtoUrl(...)` call with an async `fetch`:
    - Disable the submit button and set `aria-busy="true"` while in flight; reserve its size so the layout does not jump.
-   - On success, show a specific confirmation in the existing status region (for example, "Thanks â€” your brief was sent. We'll reply by email.") and reset the form.
+   - On success, show a specific confirmation in the existing status region (for example, "Thanks — your brief was sent. We'll reply by email.") and reset the form.
    - On failure, keep the visitor's input and show an error with the direct email address as a fallback.
    - Guard against double submits and preserve keyboard focus.
 4. Add server-side validation (types, lengths, email format), sanitization, rate limiting, and spam protection (honeypot field, CAPTCHA/Turnstile, or provider-side filtering). Never trust client-side validation alone.
