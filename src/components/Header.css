@@ -1,0 +1,212 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.site-header__inner {
+  display: grid;
+  min-height: var(--header-height);
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+.site-nav {
+  justify-self: center;
+}
+
+.site-nav__list {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--space-s), 2.2vw, var(--space-l));
+}
+
+.site-nav__link {
+  position: relative;
+  display: inline-block;
+  padding-block: var(--space-2xs);
+  color: var(--ink-2);
+  font-size: var(--step-0);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: color var(--dur) var(--ease);
+}
+
+.site-nav__link::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--ink);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.site-nav__link:hover {
+  color: var(--ink);
+}
+
+.site-nav__link:hover::after,
+.site-nav__link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+.menu-toggle {
+  display: none;
+  min-height: var(--compact-height);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  padding: var(--space-3xs) var(--space-s);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--step-0);
+  font-weight: 500;
+  line-height: 1;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.menu-toggle svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.menu-toggle:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.menu-toggle:active {
+  transform: translateY(1px);
+}
+
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  box-shadow: var(--shadow-overlay);
+  animation: mobile-menu-in var(--dur-slow) var(--ease-out) both;
+}
+
+.mobile-menu__inner {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  padding-bottom: var(--space-m);
+}
+
+.mobile-menu__top {
+  display: flex;
+  min-height: var(--header-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  border-bottom: 1px solid var(--line);
+}
+
+.menu-toggle--close {
+  display: inline-flex;
+}
+
+.mobile-menu__nav {
+  margin-top: var(--space-l);
+  border-top: 1px solid var(--line);
+}
+
+.mobile-menu__nav li {
+  border-bottom: 1px solid var(--line);
+}
+
+.mobile-menu__link {
+  display: block;
+  padding-block: var(--space-xs);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(var(--step-2), 4vw + 1.4rem, var(--step-4));
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-decoration: none;
+  transition:
+    color var(--dur-fast) var(--ease),
+    padding-left var(--dur) var(--ease-out);
+}
+
+.mobile-menu__link:hover {
+  color: var(--ink-2);
+  padding-left: var(--space-2xs);
+}
+
+.mobile-menu__link:active {
+  color: var(--ink-3);
+}
+
+.mobile-menu__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  margin-top: auto;
+  padding-top: var(--space-xl);
+}
+
+.mobile-menu__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  color: var(--ink-3);
+}
+
+.mobile-menu__meta a {
+  width: fit-content;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@keyframes mobile-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 920px) {
+  .site-header__inner {
+    grid-template-columns: 1fr auto;
+  }
+
+  .site-nav,
+  .site-header__cta {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+}
