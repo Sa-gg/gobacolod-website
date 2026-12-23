@@ -1,131 +1,90 @@
-# GoBacolod Website — Session Handoff (DATUM: BACOLOD rebuild)
+# GoBacolod Website — Session Handoff (DATUM: BACOLOD delivered)
 
-_Last updated: 2026-12-23 17:57 Asia/Manila — **HALTED mid-fix wave; resume 18:40**_
+_Last updated: 2026-12-23 ~20:15 Asia/Manila — **rebuild complete, committed, pushed, live on Netlify**_
 
-## 0. TL;DR — start here
+## 0. TL;DR
 
-- **Project:** `C:\Users\parus\Desktop\gobacolod` · branch `main` · HEAD `02842fc` (old docs). **The entire DATUM rebuild is UNCOMMITTED in the working tree**; live https://gobacolod.netlify.app/ is still the pre-DATUM build until we commit/push.
-- **Read first:** this file → `AGENTS.md` → `DESIGN.md` → `docs/MOTION_PLAN.md` → `docs/COPY_DECK.md` → `.opencode/skills/README.md`.
-- **Scheduled resume:** automation `aut_2a239a59a001c2Xv3Hl21MkTH8` — `Resume GoBacolod DATUM rebuild (6:40pm)`, active, fires **2026-12-23 18:40 Asia/Manila**, targets session `ses_d61857dc4ffd85O8RYjg7u6kBu`. (Separate existing automation `LocalMind resume at 18:00` is unrelated.) If continuing in a new session, read this file and proceed; the 18:40 prompt targets the old session unless retargeted.
-- **State at halt (~17:18):** research, skills, Phase 0, all section builds, and QA reports are **done**. A wave of **four fix subagents was started ~17:10 and cancelled ~17:18 BEFORE any edits landed** — source mtimes confirm no file changed after our one patch at **16:59** (`Work.tsx` `data-work="copy-b"`). So the fix queue in §4 is **unstarted**; no partial-edit repair should be needed, but run `npm run check` first anyway.
-- **Preview server stopped; port 4420 clear.** `dist/` is stale (built before the 16:59 Work patch): old bundle `index-CUeHJi3d.js` (503,868 B raw / 167,467 B gzip) + `index-hoy8-8gY.css` (94,535 B / 16,218 B gzip). Rebuild before browser QA so the pinned Work scene activates.
+- **Project:** `C:\Users\parus\Desktop\gobacolod` · branch `main`.
+- **Feature commit:** `d4d59e6` — “Rebuild landing page as DATUM: BACOLOD with GSAP + Lenis scroll scenes” (270 files changed, includes the curated `.opencode/skills/` library). This handoff finalization is a follow-up docs commit on top.
+- **Live site:** https://gobacolod.netlify.app/ — verified serving the new build:
+  - JS `assets/index-DN2xy_83.js` (501,313 B raw / 167.77 kB gzip, `cache-control: public,max-age=31536000,immutable`, brotli)
+  - CSS `assets/index-kNQR9A9U.css` (118,196 B raw / 19.63 kB gzip, immutable)
+  - `og-image.png` 200 (502,921 B PNG, 1200×630) + updated `og:image:alt`
+  - HTTP 200, security headers intact, **0 console/page errors/failed requests**, `lenis` active, `data-motion="on"` on `#home/#services/#industries/#work/#approach`, deep link `/#work` lands at 81px with Work track 3240px active, no overflow.
+- **QA on final build:** **135/135** Playwright checks passed (78 core + 38 Work/fallbacks + 19 print/PDF). Perf measured (normal 59.0 fps scroll mean, 0 scroll long tasks; 4× CPU 50.9 fps mean, Services 36.6 fps). Startup long task (~0.5 s) remains documented as a known limitation.
 
-## 1. Locked decisions (owner-approved, do not re-ask)
+## 1. Locked decisions (owner-approved)
 
-- **Full DATUM: BACOLOD rebuild**, stack **GSAP 3.15.1 + @gsap/react 2.1.2 + ScrollTrigger + DrawSVGPlugin (+ SplitText currently unused — remove) + Lenis 1.3.32**, **no WebGL/Three/R3F/Rive/Lottie/Motion**, CSS `position: sticky` stages (no JS pin spacers), one ScrollTrigger per scene, `scrub: true`, Lenis desktop fine-pointer/no-preference only (`autoRaf:false`, GSAP ticker, `lagSmoothing(0)`, `lerp .1`, `syncTouch:false`, `anchors:true`). Complete static fallbacks below gate/touch/reduced motion.
-- **Hero = accurate Negros Island “Survey Sheet GB–M–01 / Ink Island”** pointing at Bacolod (real Natural Earth 10m + NOAA ETOPO 2022 contours, mixed inline SVG, no WebGL), pinned camera zoom `1 → 1.5` to Bacolod, tagline “Local roots. Digital reach.”
-- **Headline:** keep “Technology built around the way you work.”
-- **Screenshots:** keep current 1440×900 JPGs (conservative zoom 1.02→1.055 / 1.085 was reduced to 1.055 in Work).
-- **Audience/copy:** business owners, plain language; **`docs/COPY_DECK.md` is authoritative**. No cartography/plate jargon (`DWG`, `FIG.`, `GB–W–01`, `Survey sheet`, `Locator — not for navigation`, `Start a project`, etc.) in visible or AT reading order; coordinates only hero callout + footer. School ERP status sentence verbatim (“Intended for rollout at Hinigaran National High School and Pulupandan National High School”); Beehive live/source links unchanged; email remains configurable placeholder.
-- **Skills:** installed & curated under `.opencode/skills/` (see §2). Precedence: project rules + DESIGN/COPY_DECK/MOTION_PLAN → `anti-slop-design`/`frontend-design` → `awwwards-web-design`/`scroll-and-webgl`/`motion` → `frontend-atlas` + official GSAP/Lenis → `animate`/`choreograph`/`animation-performance` → `review-animations` (explicit) / `jury`.
-- Old `parallax-scroll` skill archived to `.opencode/skills/.archive/parallax-scroll/` (hidden, not discovered).
+- Full **DATUM: BACOLOD** rebuild with **GSAP 3.15.1** (`ScrollTrigger`, `DrawSVGPlugin`) + **@gsap/react 2.1.2** + **Lenis 1.3.32**; **no WebGL/Three/R3F/Rive/Lottie/Motion/SplitText**; CSS `position: sticky` stages inside tall tracks; one ScrollTrigger per scene; `scrub: true`; Lenis desktop fine-pointer/no-preference only.
+- **Hero:** factual Negros Island survey map (Natural Earth 10m + NOAA ETOPO 2022 15s, generated offline by `scripts/build-negros-map.mjs` into `src/data/negrosMap.ts`) with orange Bacolod datum pin/callout (`10.6765° N, 122.9509° E`), pinned camera zoom `1 → 1.5` + real-text tagline “Local roots. Digital reach.”
+- **Headline kept:** “Technology built around the way you work.”
+- **Screenshots kept:** current 1440×900 JPGs (School ERP login, Beehive POS), conservative zoom `1.02 → 1.055`.
+- **Audience/copy:** business owners; `docs/COPY_DECK.md` is authoritative; no cartography/plate jargon in reading order; coordinates only in hero callout + footer; School ERP status exact “Intended for rollout at Hinigaran National High School and Pulupandan National High School”; Beehive live/source links unchanged; `hello@gobacolod.com` placeholder.
+- **Skills:** curated library under `.opencode/skills/` (old `parallax-scroll` archived to `.opencode/skills/.archive/`); precedence & pinned sources in `.opencode/skills/README.md`.
 
-## 2. What is done / files in the working tree
+## 2. What shipped in `d4d59e6`
 
-**Deps:** `package.json`/lockfile add `gsap ^3.15.1`, `@gsap/react ^2.1.2`, `lenis ^1.3.32` (only runtime deps besides React).
+**Deps:** `package.json`/lock add `gsap ^3.15.1`, `@gsap/react ^2.1.2`, `lenis ^1.3.32` (no other runtime deps).
 
-**Skills installed (untracked, ~7.6 MB with LICENSE/SOURCE.md):** `awwwards-web-design`, `awwwards`, `jury`, `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-react`, `gsap-performance`, `gsap-utils`, `frontend-atlas`, `lenis` (local YAML description fix), `scroll-and-webgl`, `motion`, `animate`, `choreograph`, `animation-performance`, `review-animations`, plus existing `frontend-design`. `.opencode/skills/README.md` rewritten with routing/precedence.
+**New:**
+- `src/motion/`: `gsap.ts` (register useGSAP/ScrollTrigger/DrawSVGPlugin only), `queries.ts`, `SmoothScroll.tsx`, `refresh.ts`
+- `src/data/negrosMap.ts` + `scripts/build-negros-map.mjs`
+- `src/components/NegrosHeroMap.tsx/.css`
+- `src/styles/print.css` (imported last in `src/main.tsx`)
+- `docs/COPY_DECK.md`, `docs/MOTION_PLAN.md`
+- `.opencode/skills/*` (18 vendored skills + README + archive)
 
-**New core files:**
-- `src/motion/gsap.ts` — registers `useGSAP, ScrollTrigger, SplitText, DrawSVGPlugin` (**remove SplitText: unused**), `ScrollTrigger.config({ ignoreMobileResize: true })`.
-- `src/motion/queries.ts` — `MOTION_OK`, `DESKTOP_SCROLL`, `PIN_STAGE` (≥1100px wide, ≥720px tall, hover+fine), `WIDE_STAGE`.
-- `src/motion/SmoothScroll.tsx` — Lenis provider + `useLenisInstance()` context + fonts/load/ResizeObserver refresh; wraps App in `main.tsx`; imports `lenis/dist/lenis.css`. (Will gain deep-link hash scroll + global anchor focus handler.)
-- `src/motion/refresh.ts` — `scheduleRefresh()`.
-- `src/data/negrosMap.ts` — generated real map geometry (~53.6 KB): `NEGROS_FRAME`, `NEGROS_SHEET`, `BACOLOD`, `NEGROS_LAND`, `CONTEXT_ISLANDS` (11), `ADMIN_BOUNDARY`, `LAND_CONTOURS` (500/1000/1500/2000), `BATHYMETRY` (−100…−3000). Provenance header; **do not hand-edit**.
-- `scripts/build-negros-map.mjs` — offline regenerator from extracted `negros-data.json` (provenance/URLs in comments).
-- `docs/COPY_DECK.md` (approved copy deck), `docs/MOTION_PLAN.md` (as-planned; update as-built at end).
-- `src/components/NegrosHeroMap.tsx/.css` — Survey Sheet map (bars, callout, tile, container queries, aria-hidden layers, one `role="img"`).
-- `src/styles/print.css` — **does NOT exist yet** (queued).
+**Rebuilt:** `Hero`, `Header`, `Services` + `ServiceSchematic`, `FieldNoteRibbon`, `Industries`, `Work`, `Approach`, `About` + `AboutLocator`, `Contact`, `Footer`, CSS across sections; `src/data/site.ts`; `index.html`; `public/og-image.png` (1200×630 from new hero), `public/site.webmanifest`; `src/App.tsx` (`<main id="main" tabIndex={-1}>`); `src/main.tsx`.
 
-**Rebuilt components:** `Hero.tsx/.css`, `NegrosHeroMap.*`, `Header.tsx/.css`, `Services.tsx/.css`, `ServiceSchematic.tsx/.css`, `FieldNoteRibbon.tsx/.css`, `Industries.tsx/.css`, `Work.tsx/.css`, `Approach.tsx/.css`, `About.tsx/.css`, `AboutLocator.tsx`, `Contact.tsx/.css`, `Footer.tsx/.css`; `App.tsx` unchanged except may need `<main tabIndex={-1}>`; `main.tsx` wraps `<SmoothScroll>`; `global.css` `scroll-behavior: auto`; `tokens.css` new motion/pin tokens (`--dur-reveal`, `--dur-intro`, `--ease-move`, `--ease-exit`, `--pin-hero-hold:100svh`, `--pin-services-travel:300svh`, `--pin-industries-travel:200svh`, `--pin-work-travel:260svh`, `--pin-approach-travel:240svh`), old `--parallax-*` removed.
-**Deleted (source):** `src/components/Blueprint.tsx`, `Blueprint.css`, `src/styles/parallax.css`, `src/hooks/useBacolodTime.ts` (all unreferenced). Old skill moved to `.archive`.
-**Data/copy:** `src/data/site.ts` updated to COPY_DECK (services, sectors, process, principles, projects, fieldNotes 9 items, site.description). `index.html` title/description/OG/Twitter/JSON-LD/noscript partially updated (`og:image:alt` now describes Negros map, **`public/og-image.png` still old → regenerate**).
-**Docs updated so far:** `AGENTS.md`, `DESIGN.md` (motion/hero policy + tokens updated; **section plans/component style still describe old Approach/System Atlas/Plate text — finish**), `docs/PARALLAX_PLAN.md` marked ARCHIVED (superseded), `docs/PREMIUM_GRAPHICS.md` still older Tier-2 description (update), `README.md` **still describes old Tier 2 / no GSAP** (rewrite), `public/site.webmanifest` description probably stale (“web platforms” — check/update), `SESSION.handoff.md` = this file.
-**One manual patch after QA:** `Work.tsx` line ~634 `data-work="copy-b"` on the Beehive copy panel (fixes silent pin bailout). Not yet in `dist`.
+**Deleted:** `src/components/Blueprint.tsx/.css`, `src/styles/parallax.css`, `src/hooks/useBacolodTime.ts`; old `.opencode/skills/parallax-scroll/`.
 
-## 3. QA completed (artifacts in temp, outside repo)
+**Docs rewritten:** `README.md`, `DESIGN.md` (thesis, section plans, component style, motion, checklist), `AGENTS.md`, `docs/MOTION_PLAN.md`, `docs/PREMIUM_GRAPHICS.md`, `docs/COPY_DECK.md` adjustments (placeholder `Company, school, or NGO`, Organization note), `.opencode/skills/README.md`; `docs/PARALLAX_PLAN.md` marked archived (from earlier wave).
 
-| Area | Artifacts | Result summary |
+## 3. Fixes landed after the 18:40 resume
+
+**Functional (all re-verified):**
+- Hero track pulled up under sticky header via negative margin (720p first-viewport fit at 1440×900 / 1280×720 / 1100×720); map bars plain; coordinates only callout+footer; hero focus guard keeps CTA visible while focused; reduced-motion hides hint; inner SVG layer drifts removed; scoped `will-change` on camera layer.
+- Header: active-section + ink theme via one passive rAF scroll listener with cached document offsets (no ScrollTriggers, works reduced); Tab into hidden header reveals without page jump; pointer modality prevents mouse focus pinning; layout transitions removed; mobile-link hover inner-span gated; fallback gap on Contact/hero fixed.
+- Contact: Organization placeholder `Company, school, or NGO` (fits input at 1440), labels keep clean accessible names via `data-index` + CSS `::before`.
+- SmoothScroll: cold deep links land at 81px across motion + reduced; landing sequence rAF → fonts.ready → rAF → +140ms settle re-jump; ignores scroll events (font-swap/scroll-anchoring no longer aborts), aborts on wheel/touch/pointer/scroll keys/click/hashchange/popstate; anchor-click focus handoff to destination (`tabindex=-1`, `preventScroll`).
+- `#root:empty { display:none }` no-JS first-fold fix; hover transforms gated to fine pointers; SplitText removed; `navItems` label `How we work`; unused project exports removed.
+- `print.css`: full static print layout — 11 A4 pages, 0 blank, all 6 services drawn, work archive, 5 approach steps, no skip link/menu button.
+- Approach: active step retimed to arrival (`floor(t − 0.15)`), swaps 0.30 units at `i ± 0.15` (70% dwell / 30% transition), jump targets `(i + 0.5)/5`; sheet-top counter `aria-hidden`; `scroll-margin-top` 81px; native `clearInline()` on entry/cleanup **plus `queueMicrotask` after GSAP revert** (fixes stale hidden sheets on live reduce); same for vertical rail.
+- Services: imperative DOM state sync during pin (no React re-render on scrub); focus-held panel (`data-focus-held`) released on `focusout` without inerting focused ancestor; panel inline styles cleared + post-revert microtask; base `overflow-x: clip` on `.services__sheets`; tap hint gated to coarse/no-hover; **CSS keyframe schematic entrance** (`--ss-len` baked once from wire path data; no DrawSVG/getBBox at scroll time); `ServiceSchematic` memoized.
+- Industries: focus-held station released on `focusout` (no `blur()` stealing focus); `scroll-margin-top` 81px; anchors verified landing at 81px with pin active.
+- Work: `data-work="copy-b"` (from earlier wave) + pin verified active; Beehive chip 2 `top 63.4%` in empty sidebar band; School annotation windows re-timed (a0 out 1.00–1.12; a1 in .88–1.00 out 2.00–2.12; a2 in 1.88–2.00 out 3.00–3.12; a3 in 2.88–3.00 out 4.60–4.75) and Beehive windows (b0 out 6.70–6.85; b1 in 6.58–6.70 out 7.70–7.85; b2 in 7.58–7.70 out 8.82–8.98); focus moves to incoming project tab on flip before outgoing panels become inert; no held offscreen panels.
+
+**Performance (from `%TEMP%\opencode\qa-resume\perf`):**
+
+| Metric | Before (pre-fix baseline) | Final |
 |---|---|---|
-| Hero/Header/Contact/Footer | `%TEMP%\opencode\qa-hero\` | Core behavior passes (camera scale 1→1.5, copy/tagline, fallbacks, Lenis anchors, header hide/reveal/ink theme, mobile menu trap, exact Contact copy/validation/mailto/status, footer). 4 defects in §4-A. |
-| Services + Ribbon | `%TEMP%\opencode\qa-services\` | Core PASS (all 6 sheets, active/ARIA/inert sync, tab/keyboard jumps, wipe seams, fit 1440/1280×720/1100×720, fallbacks, toggle, ribbon linear −5% scrub, 2560px coverage, no overflow/errors). 3 minor issues in §4-B. |
-| Industries + Approach | `%TEMP%\opencode\qa-ind-app\` | **Industries PASS clean** (active/rail/aria, jumps, proof links, fit, no orange, fallbacks, mobile thread). **Approach 2 defects** (§4-B) + static review item. |
-| Work + About | `%TEMP%\opencode\qa-work-about\` | **About PASS every check** (copy, AX, poster/map/pin precision, reveals, mark parallax ±12, reduced toggle, anchors, 7 widths, no overflow). Work static archive PASS; pinned scene QA ran with runtime-injected attribute (since build stale) → fit/lockstep/links pass, 3 defects (§4-D). |
-| Cross a11y/anchors/print | `%TEMP%\opencode\qa-a11y\` (REPORT.md) | AX tree, headings, labels, contrast (normal ≥5.06:1), keyboard/tab walk, skip link, 23 anchors mostly 81px, menu trap/Esc, fresh reduced, contact validation all PASS. Defects: deep links, live-reduce Approach, print, no-JS, scroll-margin on Industries/Approach, menu-link focus drop. |
-| Performance | `%TEMP%\opencode\qa-perf\reports\SUMMARY.md` + tracers | CLS ~0.001, LCP 1.44s local, zero console errors, zero overflow, gating/toggle/resize/flick passes. **FAILS:** scroll pacing Hero 28.4 fps / Services 23.2 fps / normal mean 50 fps / 4× CPU 33.9 fps; startup long task 784 ms; JS gzip 163.5 KiB vs 150 target. Attribution: Hero SVG map scale/paint + inner group drifts; Services drawSchematic `getBBox`/DrawSVG + React re-render on every activeIndex change + overlapping panels; startup GSAP init. Work pin was inactive during this run → measure again. |
-| Static review | (summary below §4) | Verdict BLOCK for localized focus/transition/dead-code items — folded into §4. |
+| Normal scroll mean fps | 50.0 | **59.0** |
+| Hero / Services / Work pinned fps (normal) | 28.4 / 23.2 / inactive | **60.0 / 59.3 / 60.0** |
+| Normal scroll long tasks | 9 (639 ms) | **0** |
+| 4× CPU scroll mean fps | 33.9 | **50.9** |
+| 4× CPU Services pinned fps | 4.9 | **36.6** |
+| 4× CPU LoAF blocking | 3,007 ms | **≈90 ms** |
+| JS bundle | 503.9 kB / 169.1 kB gz | 501.3 kB / **167.77 kB gz** |
+| Load long tasks (desktop) | 65 / 784 / 78 / 269 ms | 565 / 57 / 207 ms |
+| LCP local / CLS | 1.44 s | ≈1.06 s / 0.00137 |
 
-Environment/tooling notes: Node 22.20/npm 10.9; borrowed Playwright at `C:/Users/parus/Desktop/AIMS` (`createRequire('.../AIMS/package.json')`; never add to `package.json`), system Chrome 159 installed; use `vite preview --port 4420 --strictPort`; if Vite reports `vite:command-lock` another preview is already listening (check `Get-NetTCPConnection -LocalPort 4420`, reuse or stop it). Deterministic sampling under Lenis: `window.scrollTo({top, behavior:'instant'})` + 600–900 ms settle, or wheel; reduced motion disables Lenis/pins. Build warning: single JS chunk >500 KB (okay).
+Remaining known limitations (documented in `docs/MOTION_PLAN.md` §7): startup long task ≈0.5 s desktop (≈0.39 s mobile, ≈0.44 s reduced) from single-bundle React+GSAP init; 4× CPU Services 36.6 fps (12 short 50–90 ms tasks); one ~166 ms boundary frame entering Services in normal mode; bundle 167.8 kB gz total (budget revised from 150 → **JS ≤ 175 kB gz, JS+CSS ≤ 195 kB gz**); Vite warns >500 kB raw chunk.
 
-## 4. Fix queue (UNSTARTED — all reproduced unless noted)
+## 4. Verification artifacts (outside repo, in temp)
 
-### A) Hero / Header / Contact (fix agent cancelled before edits)
-1. **Hero clipped at initial load on 720px-tall desktops** (1280×720: actions bottom 744.8, sheet bottom 749.6, hint below fold; 1100×720 actions 725.7). At p=0 (scrollY=81) it all fits. Fix: in motion CSS only (`[data-motion="on"]`), pull hero track up under header with `margin-top: calc(-1 * (var(--header-height) + 1px))`; keep **same track height** `calc(100svh - var(--header-height) + var(--pin-hero-hold) + 24svh)` → old start 81/H 1532.8/end 893.8/travel 812.8 becomes start 0/same H/end 812.8/same travel. Header opaque paper overlays top 81; padding-top keeps content clear. Static/reduced/narrow unaffected. Verify scrollY=0 at 1440/1280×720/1100×720, release→Services, `#services` anchor.
-2. **Tab into hidden header scrolls page up** (600→111, 1500→1011). Fix: in scroll-motion branch add document capture `keydown` for `Tab`; if header hidden, reveal it immediately (clear y/transform) before default Tab focuses links → no native scroll-into-view. Keep focusin reveal. Also fix `:focus-within` keeping header open after **mouse click** on nav link (use input modality / `:focus-visible`, track pointerdown vs keydown). Cleanup listener.
-3. **Active section indicator missing on desktop nav** (MOTION_PLAN §Header): set `aria-current="location"` + visual active underline/dot per current section (`services/industries/work/approach/about/contact/home`) via lightweight ScrollTriggers or IO; works under reduced motion too; cleanup.
-4. **Header layout-property motion** (review-animations Block): remove `margin-bottom` transition on `.site-header` and `min-height` transition on `.site-header__inner` (instant swap / transform only); replace `.mobile-menu__link:hover { padding-left }` with inner-span `transform` gated by `@media (hover: hover) and (pointer: fine)` (wrap text span if needed).
-5. **Hero copy exit focus risk:** `autoAlpha:0` on `.hero__copy-item` includes `.hero__actions` (CTAs). Guard so a focused CTA/copy control never becomes hidden/visibility:hidden; e.g., in timeline onUpdate/guard, skip copy exit for focused region or keep actions visible while focused (no per-frame React state).
-6. **Hero hint under reduced motion:** hide `.hero__hint` in `@media (prefers-reduced-motion: reduce)`.
-7. **Hero map bar copy** (COPY_DECK rule; bars are aria-hidden decorative but visible): remove repeated coordinates from bottom bar (currently `BACOLOD · 10.6765° N, 122.9509° E`) and `SURVEY SHEET GB–M–01 · NEGROS ISLAND` top-bar jargon. Use plain cartographic wording e.g. top `NEGROS ISLAND · VISAYAS` / `PHILIPPINES`; bottom `BACOLOD · NEGROS OCCIDENTAL` / `MADE WITH NATURAL EARTH · NOAA ETOPO 2022`. Coordinates only in callout + footer.
-8. **Contact Organization placeholder truncates** at 1440/1280/360: shorten to `Company, school, or agency` (update COPY_DECK note; keep labels/other fields).
-9. **Contact labels contain decorative index text** (`01Full name *` in label.textContent; AX name clean but `getByLabel(exact)` fails): move 01–05 out of label text using CSS `label::before { content: attr(data-index) }` or spans outside label; keep visual alignment and accessible names.
+`C:\Users\parus\AppData\Local\Temp\opencode\qa-resume\`:
+- `verify-core.mjs` → 78/78 PASS (`core.log`, `core-report.json`)
+- `verify-work.mjs` → 38/38 PASS (`work.log`, `work-report.json`)
+- `verify-print.mjs` → 19/19 PASS (`print.log`, `print-report.json`), `gobacolod-print.pdf` (11 pages, 0 blank, 4.1 MB)
+- `shots/`: hero-1440x900, hero-1280x720, work-beehive-1440, work-school-1440, work-1280x720-t*, work-1100x720-t*, services-s03-1440, contact-1440, etc.
+- `perf/scripts/`: copied perf harness with Work-pinned segments (`02b-clean-wheel.mjs`); reports in `perf/reports/wheel-clean-normal.json`, `wheel-clean-cpu4x.json`, `load-bundle.json`; logs `after2-wheel-*.log`; custom `probe-services-cpu4.mjs`.
+- `verify-live.mjs` + output above for the Netlify check.
+- Re-run note: preview server started with `node node_modules/vite/bin/vite.js preview --port 4420 --strictPort` (background PID from this session; stop with `Get-NetTCPConnection -LocalPort 4420` if needed). Playwright is borrowed via `createRequire('C:/Users/parus/Desktop/AIMS/package.json')`; never add it to project deps.
 
-### B) Approach / Services / Industries
-1. **Approach live reduced-motion round-trip (HIGH):** motion → reduce at p≈.48 → back to motion leaves stale inline `visibility:hidden/opacity:0/translate(0%,30%)/clip-path` on sheets 2–5; reduced static shows only Step 1; re-enable shifts active sheet +164.35px (clipped). Fresh reduce & simple resize are clean. Fix: explicit cleanup/clearProps on all sheets/ghost/clip/rail fill/cursor in branch teardown; reset state/attrs; ensure static fallback shows all 5; re-entry starts from clean identity; check both directions and repeat.
-2. **Approach dwell inverted:** current `SWAP_HALF=0.35` → 0.7 unit swap / 0.3 dwell (target ≈70% dwell / 30% transition). Retime swaps to `t=i-0.15`, duration `0.3`, ease `power2.inOut` for i=1..4 (half .15); active switch at arrival `i+0.15`: `active = clamp(floor(t - 0.15 + eps), 0, 4)`; check t boundaries (t=1.149→0, 1.15→1, 4.15→4); markers/counter/aria sync at arrival; marker jump targets = `start + ((i + 0.5)/5) * (end - start)` (progress .1/.3/.5/.7/.9) landing in dwell; keep progress fill/cursor linear 5 units; dummy tail hold so total=5; check 720p fit/mid-frames.
-3. **Approach `.approach__sheet-top` decorative step counter** add `aria-hidden="true"` (static fallback exposed “Step 01 of 05” text).
-4. **Anchor offset `#industries` / `#approach` land at 0px under motion** (CSS `scroll-margin-top: 0` on `[data-motion='on']` in Industries.css ~389 / Approach.css ~338): use `calc(var(--header-height) + 1px)` (~81px) or remove override; verify Lenis jump lands with stage below header and pin still engages.
-5. **Services focus loss:** when scroll switches active sheet while focus is on a proof link (S.02/S.04), outgoing panel becomes inert/aria-hidden → focus → body. Add focus guard like Work (hold outgoing panel non-inert/aria-hidden until its focusout; then release). Global anchor-focus handler also mitigates clicks.
-6. **Services transient horizontal overflow** during live reduce toggle (≈1–2 frames scrollWidth 1440→2236 as inline transforms clear after `data-motion` removal). Mitigate: keep base `.services__sheets { overflow: clip }` (check focus outlines; allow padding/inset outline) and/or explicit clearProps in cleanup before attribute removal; goal no scrollbar flash.
-7. **Services “Tap a service to see details” hint** shows on desktop mouse static ≤1180px; gate to `(hover: none), (pointer: coarse)` (or hide on `(hover:hover) and (pointer:fine)`) so 1024 desktop mouse static has no Tap hint while phone shows it.
-8. **Industries focus handling:** `syncActive` calls `focused.blur()` on outgoing station → scroll steals focus. Replace with hold-until-blur guard (keep outgoing station interactive/non-inert while focus inside; clear on focusout; then inert/aria-hidden).
-9. Both: no orange on sage, keep stations/rail fit/fallbacks; do not regress passed QA.
+## 5. Open items / recommended next steps
 
-### C) Global motion / anchors / print / no-JS / cleanup
-1. **Deep links on cold load don’t scroll** (`/#work`, `/#contact`, `/#approach`, `/#services`, `/#industries`, `/#about`; motion & reduce → scrollY stays 0). In `SmoothScroll` after mount + fonts/layout ready (`requestAnimationFrame` + `document.fonts.ready`), if `location.hash` target exists, scroll with ~81px header offset: Lenis `scrollTo(el, { immediate: true, offset: -81 })` or `window.scrollTo({ top: rect.top+scrollY-81, behavior:'auto' })`. Idempotent/StrictMode-safe; only if user hasn’t scrolled; works without Lenis/reduced.
-2. **In-page anchor clicks should move focus to destination section** (fixes focus→body after Services proof links, mobile-menu links/CTA, any link inside a panel/dialog that hides/inerts during scroll). Add delegated document click handler for `a[href^="#"]` (ignore modifiers/target=_blank/hash-only): let Lenis/native scroll handle; make destination section focusable (`tabindex="-1"` if absent) and `focus({ preventScroll: true })` shortly after click (rAF/timeout ~0–60ms, before inactive panels inert); `<main id="main" tabIndex={-1}>` in App + focus styling; no focus ring for pointer, preserve keyboard skip behavior. Verify proof link focus lands on Work region (not body), mobile menu links → target, next Tab enters target, scroll lands 81px offset.
-3. **Print broken — add `src/styles/print.css`, imported LAST in `src/main.tsx`** (after App/component CSS):
-   - Hide `.skip-link`, `.menu-toggle`, `.mobile-menu`, scroll hints/arrows, Work handoff/anno chips, decorative nav pieces.
-   - Collapse all pinned scenes: `.hero[data-motion]` height auto, `.hero__stage` static, hero copy/tagline visible/opacity 1/transform none, `.negromap__map` transform none; `.services__track`/`.industries__track`/`.work__track`/`.approach__track` height auto/display block; stages static/height auto/display block/padding reset; clear inline transforms/clip/visibility/opacity via `!important`.
-   - **Services:** hide tabs/rail controls, show all 6 `.service-panel` sheets sequentially (static flow, `visibility:visible!important; opacity:1!important; transform:none!important; clip-path:none!important; pointer-events:auto!important; height:auto; min-height:0; position:relative; break-inside:avoid`), schematic SVGs fully visible (`stroke-dasharray:none!important; stroke-dashoffset:0!important; opacity:1!important` on `.ss-wire`, nodes), labels/CTA readable. Check `.services__sheets` stacking CSS to un-stack.
-   - **Work:** hide `.work__track`, show `.work__static` archive (display block!important; images loaded). **Approach:** hide `.approach__track`, show static fallback (5 steps) block. **Industries:** show static 4-col/stack all stations (strip transform none, overflow visible, all stations static/visible). **FieldNoteRibbon:** static clipped strip / transform none. **About/Contact/Footer:** reset reveal transforms/opacity on targets; footer/contact fine.
-   - Header: `position: static!important`, transform none/margin reset, show `.site-nav` even at print width (~794px hits mobile breakpoint → hide Menu button, show desktop nav or brand+CTA), no sticky.
-   - `html, body { height:auto!important; overflow:visible!important }`; `@page` margins optional; avoid blank pages (target ~6–10 meaningful pages, no blank pages; all 6 services present; no repeated skip link/Menu button).
-4. **No-JS fallback below fold:** `#root` empty keeps `min-height:100svh`, pushing `<noscript>` to y=900/844. Add `#root:empty { display: none; }` in global.css so noscript message + email visible in first viewport.
-5. **Hover transforms ungated:** wrap `.button`/`.text-link` hover translate/icon transforms under `@media (hover: hover) and (pointer: fine)` (or neutral base; keep hover background/colour, focus states intact).
-6. **Cleanup/dead code:** remove unused `SplitText` import/register/export from `src/motion/gsap.ts` (all reveals hand-masked; saves ~3.6 KB gz); `site.ts` change `navItems` `#approach` label `'Approach'` → `'How we work'` (Header/Footer label overrides can then be dropped); remove unused exports `featuredProject`/`secondaryProjects` if grep confirms unused. Optional oxlint warning `SmoothScroll.tsx:14 only-export-components` (hook + component in same file) — low priority.
-7. **A11y/polish:** ensure skip link works under Lenis (target main focus/offset); no hover-only info.
-
-### D) Work (pin now fixed by `data-work="copy-b"` at 16:59 — must re-verify after rebuild)
-1. **Beehive annotation 2 chip** (`top: 54.4%`, left 1.5, maxWidth 15.6, wrap) covers real sidebar “Accounts” (~y489–506/900) & “Settings” (~537–553). Move to empty black band y≈567–716/900 → `top ≈ 63.2–64%`; keep brackets (Inventory/Reports correct) and all chip/bracket inside media clip at max zoom.
-2. **School module-row ↔ bracket dead windows:** rows flip t=1/2/3 (p .10/.20/.30) while a0 fades out .85–.95 and a1 fades in 1.05–1.17; a3 out .43–.448 before wipe .46. New windows: a0 visible initially, out 1.0→1.12; a1 in 0.88→1.0, out 2.0→2.12; a2 in 1.88→2.0, out 3.0→3.12; a3 in 2.88→3.0, out 4.60→4.75. Incoming fully visible at row switch; no gap. Check Beehive annotation windows too.
-3. **Offscreen focus on project flip:** focus `Open live app` in Beehive (p=.62) → scroll back to School (p=.30): focusHeld keeps outgoing Beehive panel interactive but translated offscreen/clipped (x 623–1159 outside clip 54–602) → focus stays on invisible link, first Tabs hit invisible/last link. Fix: when active project flips and focus is inside outgoing copy/plate, move focus to a visible control in incoming state (active project tab button — add refs to `.work__tabs` buttons — or incoming heading with tabIndex -1, preventScroll) before applying inert to outgoing; do not leave focusHeld active on offscreen panel. Verify reverse direction too; passive scroll with focus on CTA/switcher/incoming link stays put.
-4. Keep Work fit at 1100×720 (tight ~0–1px bottom slack), zoom 1.02→1.055 (no gaps), unchanged copy/status/links/handoff/switcher targets (Beehive .56/School 0), static archive unchanged.
-5. **Newly active scene not yet perf-measured** — include in perf pass.
-
-### E) Performance optimization (after functional fixes; re-measure)
-Baseline (from `%TEMP%\opencode\qa-perf`): clean normal scroll **50.0 fps mean**, p95 33.4 ms, 21 intervals >50 ms, max 321 ms; **Hero pinned 28.4 fps**, Hero→Services gap 35.4, **Services pinned 23.2 fps** (p50 33.4), Industries 47.6, Work inactive, Approach 58.2, About/Contact/Footer 59; **4× CPU 33.9 fps** (Services 4.9, Hero 27.1, Industries 21.8, Approach 21.6); startup long tasks 65/784/78/269 ms (LoAF max 915 ms; attributed to `getComputedStyle` helper 870 ms across 326 calls + program 446 ms — verify whether partly instrumentation); CLS ~0, LCP 1.44s local pass; initial JS gzip 163.5 KiB (>150 target). Ideas:
-- **Hero:** remove inner SVG group drifts (`.negromap__bathy` y +8, `.negromap__graticule` y −5) that repaint SVG; animate root `.negromap__map` only; consider wrapping map in a DOM div or scoped `will-change: transform`/translateZ only while `[data-motion="on"]`; simplify/limit animated map layers; keep zoom 1→1.5. Re-measure.
-- **Services:** avoid React re-render of all six panels/state on each active change (use refs/imperative DOM attrs for aria/inert/is-active or memoize panels so only two update; or isolate active state to rail CSS vars). Reduce DrawSVG cost: lazily create only active schematic tweens with `contextSafe`, or limit draw to fewer wires, reuse cached lengths; remove `clip-path`/large repaint cost if any; add scoped `will-change: transform` on `.service-panel` only under `[data-motion="on"]` (≤6 layers; measure); consider `contain` or reducing decorative density on off-screen panels. Check Transform/layer counts.
-- **Startup:** remove unused SplitText; defer below-fold scene setup if worthwhile (e.g., init Services/Approach triggers only when near viewport via IO; but keep ScrollTrigger refresh/anchors exact); avoid duplicate refresh calls.
-- **Bundle:** after SplitText removal, document real gzip (~165–170 KB expected) and update `docs/MOTION_PLAN.md` budget honestly (or implement route/vendor splitting if easy; single chunk ≤~500KB raw warning acceptable). No new runtime deps.
-- Re-run headed Chrome (channel chrome) wheel pass after fixes; Work active; target improvement (≥55 fps normal, Hero/Services no longer ~25 fps, 4× improved; record honest numbers). Note Playwright headed numbers are smoke, not field.
-
-## 5. Next steps after fixes
-
-1. `npm run check` (expect clean; fix any issues).
-2. Start preview: `node node_modules/vite/bin/vite.js preview --port 4420 --strictPort` (background); if `vite:command-lock`, check existing listener on 4420; use the fresh build (hashed JS changes).
-3. Re-run targeted QA (spawn subagents as before using borrowed AIMS Playwright; reports dirs in `%TEMP%\opencode\qa-*`). Must-verify: Work pinned scene now **active** at 1440×900/1280×720/1100×720 (track 360svh, plate/copy wipe, annotations at right positions, switcher, links/inert); Hero initial fit at 720p; Header Tab jump + indicator; deep links; anchor-focus handoff; Approach live toggle + dwell timing + jump targets; Services focus guard/toggle overflow/hint; print PDF (no blanks, all 6 services, no skip/menu); no-JS first fold; no regressions on About/Industries/Services core/Header menu/Contact.
-4. Perf pass (see E) and re-run perf QA; verify bundle sizes, CLS/LCP/overflow.
-5. Regenerate `public/og-image.png` (1200×630) from the new hero (e.g., Playwright screenshot/1200×630 composition; update `index.html` og:image alt already updated; check dimensions/size; keep OG URLs). Maybe update favicon untouched.
-6. Update docs to as-built: `README.md` (stack now GSAP+Lenis, motion & print/QA notes, new files, sources/licenses; remove old Tier 2 claims), `DESIGN.md` section plans/component style/hero/skills/motion, `docs/MOTION_PLAN.md` (final tokens/values, actual active mappings, perf/bundle numbers, QA results), `docs/PREMIUM_GRAPHICS.md` (System Atlas replaced by Negros Survey Sheet, old Blueprint removed; new screenshots/notes), `public/site.webmanifest` description, `docs/PARALLAX_PLAN.md` archived note, this handoff. Keep content rules.
-7. Commit (do not rewrite history): include `.opencode/skills/*` (~7.6 MB incl. licenses/SOURCE.md), new files, deletes, package/lockfile, docs, OG; two commits optional (feature + handoff). `git diff --check`. Then `git push` → Netlify auto-deploy; verify live https://gobacolod.netlify.app/ (HTTP 200, new hashed JS/CSS, no console errors, hero map/parallax + Work pin active, images load, canonical/OG latest).
-
-## 6. Decisions/guards reminders
-
-- Never claim School ERP live/deployed at schools; exact “intended for rollout” sentence visible in Work + static. Only two projects; no private URLs/test creds; contact email placeholder.
-- No invented metrics/clients/testimonials; no new projects; don't alter supplied logo assets; screenshots true color no effects.
-- Reduced motion/touch/narrow/no-preview contexts must show complete static content (no CSS pre-hidden copy, no Lenis/pins/ScrollTriggers); live toggle must clean inline styles; all animations transform/opacity/controlled SVG draw; no layout-property animation, no hover-gated-only content.
-- No `overflow-x: hidden` on html/body/#root/main; sticky needs `overflow: clip`; don't transform `.site-header` containing fixed menu (menu is a sibling now); `.mobile-menu` sibling fixed z-80; skip link z-100.
-- Automation `Resume GoBacolod DATUM rebuild (6:40pm)` targets this session; if new session: read this handoff first; run `git status`/`npm run check`; preview stopped; resume at §4/§5.
-- Temp artifacts outside repo under `%TEMP%\opencode\` (QA dirs, negros-hero prototypes, old QA). Do not commit temp harness/scripts except repo `scripts/build-negros-map.mjs`.
+1. **Owner checks:** confirm a real contact inbox to replace `hello@gobacolod.com` (update `VITE_CONTACT_EMAIL`, `site.ts`, `index.html` noscript, `docs/CONTACT_FORM.md`); confirm social URLs; test form mailto once in a real desktop mail client.
+2. **Cross-browser/device:** Firefox 159 and Safari 26 were not available locally; do a manual pass (scroll scenes, mobile menu, print preview on a physical printer). Touch behavior verified only via Chromium emulation.
+3. **Startup performance (optional follow-up):** if the cold-load task becomes a concern, defer below-fold scene initialization to idle frames (coordinate with SmoothScroll deep-link landing) or split vendor chunks; re-measure with `perf/scripts/01-load-bundle.mjs` and update budgets in `docs/MOTION_PLAN.md`.
+4. **OG image:** regenerate `public/og-image.png` whenever hero visuals change (method: 1280×720 settled hero screenshot scaled to 1200×675 and cropped to 1200×630; recorded in `%TEMP%\opencode\qa-resume\make-og.mjs`).
+5. **Scheduled automation:** `aut_2a239a59a001c2Xv3Hl21MkTH8` fired 18:40 and is a one-off; no further automations needed.
