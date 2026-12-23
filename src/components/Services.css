@@ -1,4 +1,8 @@
 ﻿.services {
+  /* Compact sheet height tuned so the pinned stage fits a 720px viewport
+     (80px header + 620px sheet + breathing room). */
+  --sheet-height: 38.75rem;
+
   border-top: 1px solid var(--line);
 }
 
@@ -10,19 +14,62 @@
 }
 
 .services__intro .text-link {
-  max-width: 24rem;
+  max-width: 26rem;
   text-align: left;
 }
 
-.services__layout {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(var(--space-m), 2.5vw, var(--space-xl));
+/* Track, stage and static fallback (visible by default; no JS needed) */
+
+.services__track {
   margin-top: clamp(var(--space-xl), 5vw, var(--space-2xl));
 }
 
+.services__stage-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas:
+    'tabs sheets'
+    'foot sheets';
+  grid-template-rows: 1fr auto;
+  column-gap: clamp(var(--space-m), 2.5vw, var(--space-xl));
+  row-gap: var(--space-m);
+  align-items: stretch;
+}
+
+.services__rail-foot {
+  display: flex;
+  grid-area: foot;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+}
+
+.services__hint {
+  display: none;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+}
+
+.services__hint::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border: 1px solid var(--ink-3);
+  content: '';
+}
+
+/* Service tab catalogue */
+
 .service-tabs {
   display: flex;
+  min-width: 0;
+  grid-area: tabs;
   flex-direction: column;
   border-top: 1px solid var(--ink);
 }
@@ -32,6 +79,7 @@
   display: grid;
   width: 100%;
   min-height: calc(var(--button-height) + var(--space-s));
+  flex: 1 1 0;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-s);
@@ -45,9 +93,11 @@
     color var(--dur) var(--ease);
 }
 
-.service-tab:hover {
-  background: var(--paper-2);
-  color: var(--ink);
+@media (hover: hover) {
+  .service-tab:hover {
+    background: var(--paper-2);
+    color: var(--ink);
+  }
 }
 
 .service-tab[aria-selected='true'] {
@@ -56,9 +106,11 @@
   color: var(--paper);
 }
 
-.service-tab[aria-selected='true']:hover {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .service-tab[aria-selected='true']:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 
 .service-tab:focus-visible {
@@ -108,12 +160,28 @@
   background: var(--accent);
 }
 
+/* Sheet stack: static mode shows only the active sheet in flow */
+
+.services__sheets {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  grid-area: sheets;
+  flex-direction: column;
+  /* Belt-and-braces clip: a sheet mid-glide (or one whose inline transform is
+     still being torn down) must never widen the document. Only the horizontal
+     axis is clipped so vertical focus outlines and the enter settle stay whole. */
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
 .service-panel {
   --focus-ring: var(--focus-dark);
   --service-tick: var(--tick-ink);
   --service-inset: clamp(0.625rem, 1vw, 0.875rem);
 
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: flex;
   min-height: 30rem;
   flex-direction: column;
@@ -132,7 +200,33 @@
     var(--grid-minor) var(--grid-minor);
   color: var(--paper);
   container-type: inline-size;
+  /* Each sheet owns its stacking context so a later sheet's navy plate
+     covers the whole sheet beneath it while sliding in. */
+  isolation: isolate;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.service-panel.is-active {
+  position: relative;
+  flex: 1 0 auto;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
   animation: service-panel-in 300ms var(--ease-out) both;
+}
+
+/* Outgoing sheet held only while it still contains keyboard focus: keep it
+   visible in the static flow until focusout releases it (in the pinned scene
+   the panel stays absolutely positioned by the [data-motion='on'] rules). */
+.service-panel[data-focus-held='true'] {
+  position: relative;
+  flex: 1 0 auto;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  animation: none;
 }
 
 .service-panel::before {
@@ -146,7 +240,7 @@
   content: '';
 }
 
-/* Drafting furniture: corner crop ticks, ruler strip, ghost catalogue code. */
+/* Drafting furniture: leading edge, corner crop ticks, ruler strip, ghost code. */
 .service-panel__decor {
   position: absolute;
   inset: 0;
@@ -160,6 +254,21 @@
 .service-panel > :not(.service-panel__decor) {
   position: relative;
   z-index: 1;
+}
+
+/* Orange leading edge + paper hairline shown while sheets slide over each other. */
+.service-panel__edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  width: 3px;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0 2px,
+    rgba(245, 243, 238, 0.42) 2px 3px
+  );
 }
 
 .service-panel__crop {
@@ -246,6 +355,8 @@
   border-right: 1px solid var(--service-tick);
 }
 
+/* Sheet content */
+
 .service-panel__top {
   display: flex;
   align-items: center;
@@ -254,6 +365,15 @@
   padding-bottom: var(--space-s);
   border-bottom: 1px solid var(--line-inverse);
   color: var(--ink-inverse-3);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+}
+
+.service-panel__code {
+  color: var(--accent);
 }
 
 .service-panel__body {
@@ -301,6 +421,11 @@
 
 .service-panel__label {
   color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
 }
 
 .service-panel__list {
@@ -336,7 +461,7 @@
 
 .service-panel__foot {
   margin-top: auto;
-  padding-top: var(--space-xl);
+  padding-top: var(--space-m);
 }
 
 .service-panel .text-link {
@@ -351,7 +476,8 @@
 
 .service-panel:focus-visible {
   outline-color: var(--focus-dark);
-  outline-offset: 4px;
+  /* Inset so the ring stays whole inside the clipped sheets container. */
+  outline-offset: -4px;
 }
 
 @keyframes service-panel-in {
@@ -367,22 +493,51 @@
 }
 
 @media (min-width: 1181px) {
-  .service-tab {
-    flex: 1;
-  }
-
   .service-panel__ruler {
     display: block;
   }
 }
 
+/* Below the two-column breakpoint: hint, tabs, sheet, then CTA. */
+
 @media (max-width: 1180px) {
-  .services__layout {
+  .services__stage-inner {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'hint'
+      'tabs'
+      'sheets'
+      'cta';
+    grid-template-rows: auto;
+    row-gap: 0;
+  }
+
+  .services__sheets {
+    margin-top: var(--space-m);
+  }
+
+  .services__rail-foot {
+    display: contents;
+  }
+
+  .services__cta {
+    grid-area: cta;
+    justify-self: start;
+    margin-top: var(--space-m);
   }
 
   .service-panel {
     min-height: 0;
+  }
+}
+
+/* Touch hint only for coarse / non-hovering pointers: a desktop mouse at
+   1024px (static layout) chooses services with the tab catalogue. */
+@media (max-width: 1180px) and (hover: none), (max-width: 1180px) and (pointer: coarse) {
+  .services__hint--tap {
+    display: inline-flex;
+    grid-area: hint;
+    margin-bottom: var(--space-xs);
   }
 }
 
@@ -402,8 +557,124 @@
   }
 }
 
+/* Pinned "Six Sheets" scene. JS sets data-motion="on" only when the desktop
+   gate (MOTION_OK + PIN_STAGE) matches, before the ScrollTrigger is measured. */
+
+.services[data-motion='on'] .services__track {
+  height: calc(100svh + var(--pin-services-travel));
+}
+
+.services[data-motion='on'] .services__stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100svh;
+  align-items: center;
+  padding-top: var(--header-height);
+}
+
+.services[data-motion='on'] .services__stage-inner {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  grid-template-areas:
+    'tabs sheets'
+    'foot sheets';
+  grid-template-rows: 1fr auto;
+  column-gap: clamp(var(--space-m), 2.5vw, var(--space-xl));
+  row-gap: var(--space-m);
+}
+
+.services[data-motion='on'] .service-tab {
+  min-height: 0;
+  flex: 1 1 0;
+}
+
+.services[data-motion='on'] .services__rail-foot {
+  display: flex;
+  margin-top: 0;
+}
+
+.services[data-motion='on'] .services__hint--tap {
+  display: none;
+}
+
+.services[data-motion='on'] .services__hint--scroll {
+  display: inline-flex;
+  transition:
+    opacity var(--dur) var(--ease),
+    visibility var(--dur) var(--ease);
+}
+
+.services[data-motion='on'][data-engaged='true'] .services__hint--scroll {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.services[data-motion='on'] .services__cta {
+  margin-top: 0;
+}
+
+.services[data-motion='on'] .services__sheets {
+  display: block;
+  height: min(calc(100svh - var(--header-height)), var(--sheet-height));
+  overflow: clip;
+  border-radius: var(--radius);
+  margin-top: 0;
+}
+
+.services[data-motion='on'] .service-panel {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  padding: clamp(var(--space-m), 2.3vw, var(--space-l));
+  visibility: visible;
+  opacity: 1;
+  pointer-events: none;
+  animation: none;
+  /* Scoped promo for the clipped sheet glide (removed with data-motion). */
+  will-change: transform;
+}
+
+.services[data-motion='on'] .service-panel.is-active {
+  pointer-events: auto;
+  animation: none;
+}
+
+.services[data-motion='on'] .service-panel__edge {
+  display: block;
+}
+
+.services[data-motion='on'] .service-panel__top {
+  padding-bottom: var(--space-xs);
+}
+
+.services[data-motion='on'] .service-panel__body {
+  padding-top: clamp(var(--space-s), 1.8vw, var(--space-m));
+}
+
+.services[data-motion='on'] .service-panel__title {
+  font-size: clamp(var(--step-2), 1.7vw + 0.85rem, var(--step-3));
+}
+
+.services[data-motion='on'] .service-panel__description {
+  margin-top: var(--space-s);
+  line-height: 1.5;
+}
+
+.services[data-motion='on'] .service-panel__details {
+  margin-top: var(--space-m);
+  padding-top: var(--space-s);
+}
+
+.services[data-motion='on'] .service-panel__list li {
+  padding-block: var(--space-2xs);
+}
+
+.services[data-motion='on'] .service-panel__foot {
+  padding-top: var(--space-s);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .service-panel {
-    animation: none !important;
+  .service-panel.is-active {
+    animation: none;
   }
 }

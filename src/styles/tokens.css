@@ -66,18 +66,19 @@
   --dur-fast: 140ms;
   --dur: 240ms;
   --dur-slow: 520ms;
+  --dur-reveal: 900ms;
+  --dur-intro: 1200ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-move: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
 
-  /* MOTION — scroll-linked (docs/PARALLAX_PLAN.md) */
-  --parallax-hero-far: 22px;
-  --parallax-hero-mid: 6px;
-  --parallax-hero-near: -18px;
-  --parallax-plate: 12px;
-  --parallax-plate-image: 8px;
-  --parallax-plate-zoom: 1.06;
-  --parallax-poster: 10px;
-  --parallax-ribbon-shift: -4%;
+  /* MOTION — pinned scene layout (docs/MOTION_PLAN.md) */
+  --pin-hero-hold: 100svh;
+  --pin-services-travel: 300svh;
+  --pin-industries-travel: 200svh;
+  --pin-work-travel: 260svh;
+  --pin-approach-travel: 240svh;
 
   /* PRINT & DRAFTING (DESIGN.md) */
   --grid-minor: 1.5rem;

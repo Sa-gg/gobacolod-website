@@ -13,7 +13,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -36,6 +36,11 @@ body {
   min-height: 100svh;
   flex-direction: column;
   isolation: isolate;
+}
+
+/* No-JS fallback: an empty root must not push <noscript> below the fold. */
+#root:empty {
+  display: none;
 }
 
 main {
@@ -89,6 +94,13 @@ p {
 :focus-visible {
   outline: 2px solid var(--focus-ring, var(--focus-light));
   outline-offset: 3px;
+}
+
+/* In-page anchor destinations (<main>, sections given tabindex="-1" by the
+   focus handoff) stay quiet for pointer clicks and keep the ring for keyboard
+   activation. */
+[tabindex='-1']:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* Shared layout */
@@ -189,10 +201,6 @@ p {
   transition: transform var(--dur) var(--ease);
 }
 
-.button:hover svg {
-  transform: translate(2px, -2px);
-}
-
 .button:active {
   transform: translateY(1px);
 }
@@ -205,7 +213,6 @@ p {
 
 .button--primary:hover {
   background: var(--accent-hover);
-  transform: translateY(-1px);
 }
 
 .button--primary:active {
@@ -221,7 +228,6 @@ p {
 .button--outline:hover {
   background: var(--ink);
   color: var(--paper);
-  transform: translateY(-1px);
 }
 
 .button--outline:active {
@@ -247,6 +253,19 @@ p {
 
 .button--block {
   width: 100%;
+}
+
+/* Hover motion only where a real hover-capable pointer exists; hover colour
+   and background changes above stay available everywhere. */
+@media (hover: hover) and (pointer: fine) {
+  .button:hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  .button--primary:hover,
+  .button--outline:hover {
+    transform: translateY(-1px);
+  }
 }
 
 /* Text links */
@@ -283,8 +302,10 @@ p {
   text-decoration-thickness: 2px;
 }
 
-.text-link:hover svg {
-  transform: translate(2px, -2px);
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover svg {
+    transform: translate(2px, -2px);
+  }
 }
 
 .on-dark {

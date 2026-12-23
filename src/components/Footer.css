@@ -1,7 +1,7 @@
 ﻿/*
  * Footer — ink sheet. The top edge carries a graduated ruler strip over the
- * static ink grain, the main columns close with a ruled engineering title
- * block and palette calibration swatches, then a slim bottom folio row.
+ * static ink grain; below it sit the brand statement, sitemap columns and a
+ * slim folio row. Static by design: no motion, no title block.
  */
 
 .site-footer {
@@ -98,77 +98,6 @@
   opacity: 0.8;
 }
 
-/* Engineering title block: 4 ruled data cells + palette calibration strip. */
-
-.site-footer__titleblock {
-  display: grid;
-  grid-template-columns:
-    minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1.15fr) minmax(0, 1fr)
-    auto;
-  border-bottom: 1px solid var(--line-inverse);
-}
-
-.title-block__cell {
-  min-width: 0;
-  padding: var(--space-m) var(--space-m) var(--space-m) 0;
-}
-
-.title-block__cell:not(:first-child) {
-  padding-left: var(--space-m);
-  border-left: 1px solid var(--line-inverse);
-}
-
-.title-block__label {
-  color: var(--ink-inverse-3);
-}
-
-.title-block__value {
-  margin-top: var(--space-2xs);
-  color: var(--paper);
-  font-family: var(--font-display);
-  font-size: var(--step-0);
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  line-height: 1.35;
-  text-wrap: pretty;
-}
-
-.title-block__palette {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3xs);
-  padding: var(--space-m) 0 var(--space-m) var(--space-m);
-  border-left: 1px solid var(--line-inverse);
-}
-
-.title-block__swatch {
-  width: var(--space-s);
-  height: 0.375rem;
-  flex: none;
-  border: 1px solid transparent;
-}
-
-.title-block__swatch--ink {
-  border-color: var(--tick-ink);
-  background: var(--ink);
-}
-
-.title-block__swatch--paper {
-  background: var(--paper);
-}
-
-.title-block__swatch--sage {
-  background: var(--sage);
-}
-
-.title-block__swatch--orange {
-  background: var(--accent);
-}
-
-.title-block__swatch--stone {
-  background: var(--line);
-}
-
 /* Final folio row */
 
 .site-footer__bottom {
@@ -220,49 +149,9 @@
   }
 }
 
-@media (max-width: 900px) {
-  .site-footer__titleblock {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .title-block__cell {
-    padding: var(--space-m) 0;
-  }
-
-  .title-block__cell:not(:first-child) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .title-block__cell:nth-child(odd) {
-    padding-right: var(--space-m);
-  }
-
-  .title-block__cell:nth-child(even) {
-    padding-left: var(--space-m);
-    border-left: 1px solid var(--line-inverse);
-  }
-
-  .title-block__cell:nth-child(n + 3) {
-    border-top: 1px solid var(--line-inverse);
-  }
-
-  .title-block__palette {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
-    padding: var(--space-xs) 0;
-    border-top: 1px solid var(--line-inverse);
-    border-left: 0;
-  }
-}
-
 @media (max-width: 660px) {
   .site-footer__top {
-    column-gap: var(--space-l);
-  }
-
-  .site-footer__services {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .site-footer__bottom {
@@ -273,35 +162,5 @@
 
   .site-footer__top-link {
     margin-top: var(--space-xs);
-  }
-}
-
-@media (max-width: 480px) {
-  .site-footer__titleblock {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .title-block__cell {
-    padding: var(--space-s) 0;
-  }
-
-  .title-block__cell:nth-child(odd) {
-    padding-right: 0;
-  }
-
-  .title-block__cell:nth-child(even),
-  .title-block__cell:not(:first-child) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .title-block__cell:nth-child(n + 2) {
-    border-top: 1px solid var(--line-inverse);
-  }
-
-  .title-block__palette {
-    grid-column: auto;
-    justify-content: flex-start;
-    padding: var(--space-s) 0;
   }
 }

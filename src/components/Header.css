@@ -1,9 +1,36 @@
+/*
+ * Header — paper sheet that condenses on scroll, hides on scroll down and
+ * turns ink over the navy #approach band. The mobile menu dialog is rendered
+ * as a sibling of <header> (see Header.tsx) so the two never share a
+ * containing block.
+ */
+
 .site-header {
+  --header-bg: var(--paper);
+  --header-fg: var(--ink);
+  --header-fg-muted: var(--ink-2);
+  --header-rule: var(--ink);
+  --header-line: var(--line);
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--header-line);
+  background-color: var(--header-bg);
+  color: var(--header-fg);
+  transition:
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease),
+    color 180ms var(--ease);
+}
+
+.site-header--ink {
+  --header-bg: var(--ink);
+  --header-fg: var(--paper);
+  --header-fg-muted: var(--ink-inverse-2);
+  --header-rule: var(--paper);
+  --header-line: var(--line-inverse);
+  --focus-ring: var(--focus-dark);
 }
 
 .site-header__inner {
@@ -12,6 +39,19 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-m);
+}
+
+/*
+ * Condensed state: the bar snaps 80px -> 64px while the margin below it grows
+ * by the same 16px (instant swap, no layout-property transition), so content
+ * under the sticky header never shifts when the state flips.
+ */
+.site-header.is-condensed {
+  margin-bottom: 16px;
+}
+
+.site-header.is-condensed .site-header__inner {
+  min-height: 64px;
 }
 
 .site-nav {
@@ -28,13 +68,13 @@
   position: relative;
   display: inline-block;
   padding-block: var(--space-2xs);
-  color: var(--ink-2);
+  color: var(--header-fg-muted);
   font-size: var(--step-0);
   font-weight: 500;
   letter-spacing: -0.005em;
   line-height: 1.25;
   text-decoration: none;
-  transition: color var(--dur) var(--ease);
+  transition: color 180ms var(--ease);
 }
 
 .site-nav__link::after {
@@ -43,20 +83,35 @@
   bottom: 0;
   left: 0;
   height: 1px;
-  background: var(--ink);
+  background: var(--header-rule);
   content: '';
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform var(--dur) var(--ease-out);
 }
 
-.site-nav__link:hover {
-  color: var(--ink);
+.site-nav__link:focus-visible,
+.site-nav__link[aria-current="location"] {
+  color: var(--header-fg);
 }
 
-.site-nav__link:hover::after,
-.site-nav__link:focus-visible::after {
+.site-nav__link:focus-visible::after,
+.site-nav__link[aria-current="location"]::after {
   transform: scaleX(1);
+}
+
+.site-nav__link[aria-current="location"]::after {
+  height: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-nav__link:hover {
+    color: var(--header-fg);
+  }
+
+  .site-nav__link:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 .site-header__actions {
@@ -64,6 +119,26 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-xs);
+}
+
+/* CTA: navy ink button on paper, brand-orange primary on the ink header. */
+.site-header.site-header--ink .site-header__cta {
+  border-color: var(--ink);
+  background: var(--accent);
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header.site-header--ink .site-header__cta:hover {
+    border-color: var(--ink);
+    background: var(--accent-hover);
+    color: var(--ink);
+  }
+}
+
+/* Active-section ring on the Contact CTA (theme-aware, no layout change). */
+.site-header__cta[aria-current="location"] {
+  box-shadow: 0 0 0 2px var(--header-rule);
 }
 
 .menu-toggle {
@@ -80,8 +155,9 @@
   font-weight: 500;
   line-height: 1;
   transition:
-    background-color var(--dur) var(--ease),
-    color var(--dur) var(--ease);
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease),
+    color 180ms var(--ease);
 }
 
 .menu-toggle svg {
@@ -89,14 +165,31 @@
   height: 1rem;
 }
 
-.menu-toggle:hover {
-  background: var(--ink);
-  color: var(--paper);
-}
-
 .menu-toggle:active {
   transform: translateY(1px);
 }
+
+/* Header toggle follows the header theme; the close button inside the paper
+   menu sheet keeps the default ink treatment above. */
+.site-header .menu-toggle {
+  border-color: var(--header-fg);
+  color: var(--header-fg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu-toggle:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .site-header .menu-toggle:hover {
+    border-color: var(--header-fg);
+    background: var(--header-fg);
+    color: var(--header-bg);
+  }
+}
+
+/* Mobile menu dialog — sibling of the header, mounts only while open. */
 
 .mobile-menu {
   position: fixed;
@@ -106,7 +199,6 @@
   overscroll-behavior: contain;
   background: var(--paper);
   box-shadow: var(--shadow-overlay);
-  animation: mobile-menu-in var(--dur-slow) var(--ease-out) both;
 }
 
 .mobile-menu__inner {
@@ -134,7 +226,9 @@
   border-top: 1px solid var(--line);
 }
 
+/* Each row clips its link so the GSAP rise starts from below the rule. */
 .mobile-menu__nav li {
+  overflow: clip;
   border-bottom: 1px solid var(--line);
 }
 
@@ -148,18 +242,42 @@
   letter-spacing: -0.035em;
   line-height: 1.08;
   text-decoration: none;
-  transition:
-    color var(--dur-fast) var(--ease),
-    padding-left var(--dur) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease);
 }
 
-.mobile-menu__link:hover {
-  color: var(--ink-2);
-  padding-left: var(--space-2xs);
+.mobile-menu__link-text {
+  display: inline-block;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+/* Active section: orange square marker (decorative block, no text change). */
+.mobile-menu__link[aria-current="location"]::before {
+  display: inline-block;
+  width: 0.24em;
+  height: 0.24em;
+  margin-right: 0.3em;
+  background: var(--accent);
+  content: '';
+  vertical-align: middle;
 }
 
 .mobile-menu__link:active {
   color: var(--ink-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mobile-menu__link:hover {
+    color: var(--ink-2);
+  }
+
+  .mobile-menu__link:hover .mobile-menu__link-text {
+    transform: translateX(var(--space-2xs));
+  }
+}
+
+/* Keep the focus ring inside the clipped row. */
+.mobile-menu__link:focus-visible {
+  outline-offset: -4px;
 }
 
 .mobile-menu__foot {
@@ -184,16 +302,8 @@
   text-underline-offset: 4px;
 }
 
-@keyframes mobile-menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(-0.75rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.mobile-menu__foot .button[aria-current="location"] {
+  box-shadow: 0 0 0 2px var(--ink);
 }
 
 @media (max-width: 920px) {

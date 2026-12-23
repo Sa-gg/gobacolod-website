@@ -3,7 +3,13 @@ import { ArrowUp, ArrowUpRight } from './Icons'
 import { Logo } from './Logo'
 import './Footer.css'
 
-const footerNav = [...navItems, { label: 'Contact', href: '#contact' }]
+const footerNav = [
+  ...navItems.map((item) => ({
+    ...item,
+    label: item.href === '#approach' ? 'How we work' : item.label,
+  })),
+  { label: 'Contact', href: '#contact' },
+]
 const currentYear = new Date().getFullYear()
 
 export function Footer() {
@@ -15,11 +21,12 @@ export function Footer() {
             <Logo tone="light" />
             <p className="site-footer__tagline">Local roots. Digital reach.</p>
             <p className="site-footer__blurb">
-              Custom software, web platforms, and digital systems for organizations that need them
-              to work.
+              Custom software, business systems, web apps, and school systems for organizations
+              in Bacolod and across the Philippines.
             </p>
             <p className="site-footer__coords mono-label">
-              Bacolod, Philippines / {site.coordinates.lat}, {site.coordinates.lng}
+              Bacolod, Philippines <span aria-hidden="true">·</span> {site.coordinates.lat},{' '}
+              {site.coordinates.lng}
             </p>
           </div>
 
@@ -45,7 +52,7 @@ export function Footer() {
             </ul>
           </nav>
 
-          <div className="site-footer__col">
+          <div className="site-footer__col site-footer__connect">
             <h2 className="mono-label site-footer__heading">Connect</h2>
             <ul>
               <li>
@@ -61,38 +68,6 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
-        </div>
-
-        <div className="site-footer__titleblock">
-          <div className="title-block__cell">
-            <p className="mono-label title-block__label">Studio</p>
-            <p className="title-block__value">GoBacolod / Software solutions studio</p>
-          </div>
-
-          <div className="title-block__cell">
-            <p className="mono-label title-block__label">Location</p>
-            <p className="title-block__value">Bacolod, Philippines</p>
-          </div>
-
-          <div className="title-block__cell">
-            <p className="mono-label title-block__label">Coordinates</p>
-            <p className="title-block__value">
-              {site.coordinates.lat}, {site.coordinates.lng}
-            </p>
-          </div>
-
-          <div className="title-block__cell">
-            <p className="mono-label title-block__label">Sheet</p>
-            <p className="title-block__value">GB–01 / Rev. 2026</p>
-          </div>
-
-          <div className="title-block__palette" aria-hidden="true">
-            <span className="title-block__swatch title-block__swatch--ink" />
-            <span className="title-block__swatch title-block__swatch--paper" />
-            <span className="title-block__swatch title-block__swatch--sage" />
-            <span className="title-block__swatch title-block__swatch--orange" />
-            <span className="title-block__swatch title-block__swatch--stone" />
           </div>
         </div>
 

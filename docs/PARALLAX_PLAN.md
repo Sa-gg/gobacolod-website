@@ -1,3 +1,7 @@
+# GoBacolod — Parallax & Scroll Motion Plan (ARCHIVED — superseded)
+
+> **Superseded 2026-12-23 by `docs/MOTION_PLAN.md` (DATUM: BACOLOD).** The implementation below was the CSS-only Tier 2 baseline and has been retired (its `src/styles/parallax.css` was removed; the old skill is archived under `.opencode/skills/.archive/parallax-scroll/`). Kept for historical reference only.
+
 # GoBacolod — Parallax & Scroll Motion Plan (as built)
 
 **Working title:** _The Blueprint Breathes_

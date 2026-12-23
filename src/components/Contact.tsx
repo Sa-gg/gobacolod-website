@@ -1,22 +1,91 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { site, socialLinks } from '../data/site'
 import { buildMailtoUrl } from '../lib/mailto'
+import { gsap, ScrollTrigger, useGSAP } from '../motion/gsap'
+import { MOTION_OK } from '../motion/queries'
 import { ArrowUpRight } from './Icons'
 import './Contact.css'
 
 const startingPoints = [
   'Custom software',
-  'Business system or ERP',
-  'Web application',
-  'Education technology or LMS',
-  'Information management system',
-  'Automation or integration',
+  'Business systems or ERP',
+  'Web apps or portals',
+  'School systems or LMS',
+  'Records or document systems',
+  'Automation or integrations',
   'Not sure yet',
 ]
 
 export function Contact() {
   const [status, setStatus] = useState('')
+  const sectionRef = useRef<HTMLElement>(null)
+
+  // Gentle one-shot entrance: content stays visible by default and the start
+  // state only exists for the duration of the tween fired on enter. Reduced
+  // motion never enters the branch, so the section is fully static there.
+  useGSAP(
+    () => {
+      const section = sectionRef.current
+      if (!section) return
+
+      const mm = gsap.matchMedia()
+
+      mm.add(MOTION_OK, (context) => {
+        const introItems = section.querySelectorAll<HTMLElement>('.contact__intro > *')
+        const panel = section.querySelector<HTMLElement>('.brief-panel')
+
+        const runEntrance = () => {
+          context.add(() => {
+            if (introItems.length) {
+              gsap.fromTo(
+                introItems,
+                { y: 16, opacity: 0 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  duration: 0.6,
+                  ease: 'expo.out',
+                  stagger: 0.05,
+                  overwrite: true,
+                  clearProps: 'transform,opacity',
+                },
+              )
+            }
+
+            if (panel) {
+              gsap.fromTo(
+                panel,
+                { y: 18, opacity: 0 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  duration: 0.65,
+                  ease: 'expo.out',
+                  overwrite: true,
+                  clearProps: 'transform,opacity',
+                },
+              )
+            }
+          })
+        }
+
+        const trigger = ScrollTrigger.create({
+          trigger: section,
+          start: 'top 78%',
+          once: true,
+          onEnter: runEntrance,
+        })
+
+        return () => {
+          trigger.kill()
+        }
+      })
+
+      return () => mm.revert()
+    },
+    { scope: sectionRef },
+  )
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -31,20 +100,21 @@ export function Contact() {
     }
 
     setStatus(
-      `Your email app should now open with the project brief filled in. If nothing happens, email ${site.email} directly.`,
+      `Your email app should now open with your details filled in. If nothing happens, email ${site.email} directly.`,
     )
     window.location.href = buildMailtoUrl(site.email, brief)
   }
 
   return (
-    <section className="section contact" id="contact" aria-labelledby="contact-title">
+    <section ref={sectionRef} className="section contact" id="contact" aria-labelledby="contact-title">
       <div className="container contact__grid">
         <div className="contact__intro">
           <h2 className="section-title contact__title" id="contact-title">
-            Have a problem worth solving?
+            Let&apos;s talk about your project.
           </h2>
           <p className="lead contact__lede">
-            Let&apos;s discuss how the right digital solution can help your organization.
+            Tell us what you need built, or what isn&apos;t working. A short message is enough to
+            start.
           </p>
 
           <div className="contact__direct">
@@ -55,7 +125,7 @@ export function Contact() {
           </div>
 
           <div className="contact__socials">
-            <p className="mono-label contact__label">Elsewhere</p>
+            <p className="mono-label contact__label">Find us online</p>
             <ul className="contact__social-list">
               {socialLinks.map((social) => (
                 <li key={social.label}>
@@ -77,8 +147,7 @@ export function Contact() {
           <div className="contact__note">
             <p className="mono-label contact__label">A useful first message</p>
             <p>
-              Tell us what is slowing things down, who it affects, and what you have already tried.
-              A paragraph is enough to start.
+              What&apos;s slowing things down, who it affects, and what you&apos;ve already tried.
             </p>
           </div>
         </div>
@@ -87,10 +156,7 @@ export function Contact() {
           <span className="brief-panel__crop" aria-hidden="true" />
 
           <div className="brief-panel__head">
-            <p className="mono-label brief-panel__doc">Project brief</p>
-            <p className="mono-label brief-panel__plate" aria-hidden="true">
-              GB–C–01
-            </p>
+            <p className="mono-label brief-panel__doc">Project details</p>
             <p className="mono-label brief-panel__meta">* Required</p>
           </div>
 
@@ -99,10 +165,7 @@ export function Contact() {
           <form className="brief-form" onSubmit={handleSubmit}>
             <div className="brief-form__row">
               <div className="field">
-                <label htmlFor="name">
-                  <span className="field__index" aria-hidden="true">
-                    01
-                  </span>
+                <label htmlFor="name" data-index="01">
                   Full name *
                 </label>
                 <input
@@ -116,10 +179,7 @@ export function Contact() {
               </div>
 
               <div className="field">
-                <label htmlFor="organization">
-                  <span className="field__index" aria-hidden="true">
-                    02
-                  </span>
+                <label htmlFor="organization" data-index="02">
                   Organization <span>(optional)</span>
                 </label>
                 <input
@@ -127,17 +187,14 @@ export function Contact() {
                   name="organization"
                   type="text"
                   autoComplete="organization"
-                  placeholder="Company, school, NGO, agency"
+                  placeholder="Company, school, or NGO"
                 />
               </div>
             </div>
 
             <div className="brief-form__row">
               <div className="field">
-                <label htmlFor="email">
-                  <span className="field__index" aria-hidden="true">
-                    03
-                  </span>
+                <label htmlFor="email" data-index="03">
                   Email *
                 </label>
                 <input
@@ -152,10 +209,7 @@ export function Contact() {
               </div>
 
               <div className="field">
-                <label htmlFor="interest">
-                  <span className="field__index" aria-hidden="true">
-                    04
-                  </span>
+                <label htmlFor="interest" data-index="04">
                   What do you need help with? *
                 </label>
                 <select id="interest" name="interest" defaultValue="" required>
@@ -172,17 +226,14 @@ export function Contact() {
             </div>
 
             <div className="field">
-              <label htmlFor="message">
-                <span className="field__index" aria-hidden="true">
-                  05
-                </span>
+              <label htmlFor="message" data-index="05">
                 What are you trying to solve? *
               </label>
               <textarea
                 id="message"
                 name="message"
                 rows={5}
-                placeholder="The process that is slowing you down, the system that no longer fits, or the outcome you need."
+                placeholder="What's slowing you down, or what do you need built?"
                 required
               />
             </div>
@@ -192,13 +243,13 @@ export function Contact() {
               type="submit"
               aria-describedby="brief-form-note"
             >
-              Send project brief
+              Open email app to send
               <ArrowUpRight />
             </button>
 
             <p className="brief-form__note" id="brief-form-note">
-              This form opens your email app with the details filled in. Nothing is sent or stored
-              on this website.
+              We&apos;ll fill in your message so you can review and send it from your email app.
+              Nothing is sent or stored on this website.
             </p>
 
             <p className="brief-form__status" role="status" aria-live="polite">

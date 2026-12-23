@@ -11,64 +11,13 @@
   margin: 0;
 }
 
-.service-schematic__head,
-.service-schematic__legend {
-  display: flex;
-  align-items: center;
-  color: var(--ink-inverse-3);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  line-height: 1.45;
-  text-transform: uppercase;
-}
-
-.service-schematic__head {
-  justify-content: space-between;
-  gap: var(--space-s);
-  padding-bottom: var(--space-2xs);
-  border-bottom: 1px solid var(--line-inverse);
-  white-space: nowrap;
-}
-
 .service-schematic__svg {
   width: 100%;
   height: auto;
-  margin-block: var(--space-2xs);
 }
 
-.service-schematic__legend {
-  justify-content: flex-start;
-  gap: var(--space-m);
-  padding-top: var(--space-2xs);
-  border-top: 1px solid var(--line-inverse);
-}
-
-.service-schematic__key {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  white-space: nowrap;
-}
-
-.service-schematic__key-mark {
-  display: block;
-  width: 0.375rem;
-  height: 0.375rem;
-  flex: none;
-}
-
-.service-schematic__key-mark--origin {
-  background: var(--accent);
-}
-
-.service-schematic__key-mark--junction {
-  border-radius: 50%;
-  background: var(--sage);
-}
-
-/* Plates */
+/* Blueprint plates. `.ss-wire`, `.ss-node`, `.ss-origin`, `.ss-junction` and
+   `.ss-tick` are also the draw hooks used by the pinned Services scene. */
 
 .ss-node__box {
   fill: var(--ink);
@@ -143,4 +92,112 @@
   .service-schematic {
     max-width: none;
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * Pinned Services scene: CSS-only schematic entrance.
+ * Wires draw with stroke-dashoffset using lengths baked into --ss-len at render;
+ * marks and node blocks settle with transform/opacity. Nothing runs DrawSVG or
+ * reads getBBox when a sheet takes over mid-scrub. The rules are scoped to
+ * [data-motion='on'], so the static, reduced-motion and print versions always
+ * show the complete schematic.
+ * ------------------------------------------------------------------------- */
+
+.services[data-motion='on']
+  .service-panel:not(.is-active):not([data-focus-held='true'])
+  .ss-wire:not(.ss-wire--arrow) {
+  stroke-dasharray: var(--ss-len, 100);
+  stroke-dashoffset: var(--ss-len, 100);
+}
+
+.services[data-motion='on']
+  .service-panel:not(.is-active):not([data-focus-held='true'])
+  :is(.ss-wire--arrow, .ss-rule, .ss-junction, .ss-tick, .ss-node) {
+  opacity: 0;
+}
+
+.services[data-motion='on'] .service-panel.is-active .ss-wire:not(.ss-wire--arrow) {
+  stroke-dasharray: var(--ss-len, 100);
+  animation: ss-wire-draw 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire--arrow, .ss-rule) {
+  animation: ss-fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.services[data-motion='on'] .service-panel.is-active :is(.ss-junction, .ss-tick) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ss-mark-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.services[data-motion='on'] .service-panel.is-active .ss-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ss-node-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.services[data-motion='on'] .service-panel.is-active .ss-origin {
+  animation-name: ss-origin-in;
+}
+
+/* Stagger by document order (paths are wires/arrows/rules, g are nodes, circles marks). */
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire, .ss-rule):nth-of-type(1) { animation-delay: 0ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire, .ss-rule):nth-of-type(2) { animation-delay: 50ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire, .ss-rule):nth-of-type(3) { animation-delay: 100ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire, .ss-rule):nth-of-type(4) { animation-delay: 150ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire, .ss-rule):nth-of-type(5) { animation-delay: 200ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire, .ss-rule):nth-of-type(6) { animation-delay: 250ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire, .ss-rule):nth-of-type(7) { animation-delay: 300ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire, .ss-rule):nth-of-type(8) { animation-delay: 340ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire, .ss-rule):nth-of-type(9) { animation-delay: 380ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-wire, .ss-rule):nth-of-type(n + 10) { animation-delay: 420ms; }
+
+.services[data-motion='on'] .service-panel.is-active .ss-node:nth-of-type(1) { animation-delay: 80ms; }
+.services[data-motion='on'] .service-panel.is-active .ss-node:nth-of-type(2) { animation-delay: 160ms; }
+.services[data-motion='on'] .service-panel.is-active .ss-node:nth-of-type(3) { animation-delay: 240ms; }
+.services[data-motion='on'] .service-panel.is-active .ss-node:nth-of-type(4) { animation-delay: 320ms; }
+.services[data-motion='on'] .service-panel.is-active .ss-node:nth-of-type(5) { animation-delay: 400ms; }
+.services[data-motion='on'] .service-panel.is-active .ss-node:nth-of-type(n + 6) { animation-delay: 460ms; }
+
+.services[data-motion='on'] .service-panel.is-active :is(.ss-junction, .ss-tick):nth-of-type(1) { animation-delay: 220ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-junction, .ss-tick):nth-of-type(2) { animation-delay: 280ms; }
+.services[data-motion='on'] .service-panel.is-active :is(.ss-junction, .ss-tick):nth-of-type(n + 3) { animation-delay: 340ms; }
+
+/* A sheet still holding focus keeps its artwork fully landed until focus leaves. */
+.services[data-motion='on'] .service-panel[data-focus-held='true'] :is(.ss-wire, .ss-rule, .ss-junction, .ss-tick, .ss-node) {
+  animation: none !important;
+  opacity: 1 !important;
+  stroke-dashoffset: 0 !important;
+}
+
+@keyframes ss-wire-draw {
+  from {
+    stroke-dasharray: var(--ss-len, 100);
+    stroke-dashoffset: var(--ss-len, 100);
+  }
+  to {
+    stroke-dasharray: var(--ss-len, 100);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ss-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ss-mark-in {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ss-node-in {
+  from { opacity: 0.2; transform: translateY(8px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ss-origin-in {
+  from { opacity: 0.2; transform: translateY(8px) scale(0.86); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }

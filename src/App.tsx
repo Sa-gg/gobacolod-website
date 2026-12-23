@@ -16,7 +16,7 @@ export default function App() {
         Skip to content
       </a>
       <Header />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero />
         <Services />
         <FieldNoteRibbon />

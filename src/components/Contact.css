@@ -85,7 +85,7 @@
   line-height: 1.62;
 }
 
-/* Project brief — drafted sheet */
+/* Contact — project details sheet */
 
 .brief-panel {
   --panel-pad: clamp(var(--space-m), 3.4vw, var(--space-xl));
@@ -134,7 +134,7 @@
   pointer-events: none;
 }
 
-/* Slim top strip: plate id, document name, required note, hairline. */
+/* Slim top strip: document name, required note, hairline. */
 .brief-panel__head {
   display: flex;
   flex-wrap: wrap;
@@ -152,13 +152,8 @@
   color: var(--ink-2);
 }
 
-.brief-panel__plate {
-  margin-left: auto;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-}
-
 .brief-panel__meta {
+  margin-left: auto;
   color: var(--ink-3);
 }
 
@@ -233,14 +228,24 @@
   font-weight: 450;
 }
 
-.field label .field__index {
+/* Decorative field index (01–05) drawn from data-index. The empty alt text
+   after the slash keeps the generated number out of the accessible name;
+   browsers without alt-text support fall back to the plain number. */
+.field label::before {
   margin-right: var(--space-2xs);
   color: var(--ink-3);
+  content: attr(data-index);
   font-family: var(--font-mono);
   font-size: var(--step--2);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
+}
+
+@supports (content: "x" / "") {
+  .field label::before {
+    content: attr(data-index) / '';
+  }
 }
 
 .field input,
@@ -307,6 +312,8 @@
 
 .brief-form__submit {
   margin-top: var(--space-2xs);
+  /* Long label: allow a two-line button on the narrowest phones. */
+  white-space: normal;
 }
 
 .brief-form__note {

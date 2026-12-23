@@ -1,127 +1,198 @@
 /**
- * Negros Island locator for the About survey sheet.
+ * Negros Island map for the About "Origin Sheet" poster.
  *
- * Outline derived from Natural Earth (public domain) — ne_10m_land, the
- * Negros Island land polygon (bbox 122.40–123.58°E, 9.04–11.00°N), simplified
- * with Douglas–Peucker (ε = 0.003°) from 200 to 123 vertices. Made with
- * Natural Earth.
+ * Reuses the shared, real geometry in `src/data/negrosMap.ts` (Natural Earth
+ * 10m land, public domain; NOAA ETOPO 2022 land contours, CC0): the Negros
+ * outline, the land contours, Bacolod's coordinates and the context islands
+ * that fit whole inside this portrait crop (Guimaras, its small islet and
+ * Siquijor).
  *
- * Projection: equirectangular about 10°N, 123°E, at 121 viewBox units per
- * degree of latitude:
- *   x = 150 + (lon − 123) · cos(10°) · 121
- *   y = 148 − (lat − 10) · 121
- * Bacolod (122.9509°E, 10.6765°N) projects to (144.1, 66.1), inside the
- * outline on the northwest coast. The SVG is a 300 × 300 viewBox and purely
- * decorative — the poster's role="img" label carries the description.
+ * Crop: x 84–440, y 36–516 of the 520 × 524 frame. Label and callout
+ * positions below are in those same map units.
+ *
+ * Purely decorative: every node is `aria-hidden`; the poster wrapper carries
+ * the single accessible description (role="img").
  */
+import type { CSSProperties } from 'react'
+import {
+  BACOLOD,
+  CONTEXT_ISLANDS,
+  LAND_CONTOURS,
+  NEGROS_LAND,
+} from '../data/negrosMap'
 
-const KX = Math.cos((10 * Math.PI) / 180)
-const SCALE = 121
-const X0 = 150
-const Y0 = 148
+const VIEW = { x: 84, y: 36, w: 356, h: 480 } as const
+const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`
+const LAND_CLIP_ID = 'about-origin-land-clip'
 
-const projectX = (lon: number) => Number((X0 + (lon - 123) * KX * SCALE).toFixed(1))
-const projectY = (lat: number) => Number((Y0 - (lat - 10) * SCALE).toFixed(1))
+const CONTOUR_LEVELS = ['500', '1000', '1500', '2000'] as const
 
-const BACOLOD_X = projectX(122.9509)
-const BACOLOD_Y = projectY(10.6765)
+function pathBounds(d: string) {
+  const nums = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number)
+  let minX = Infinity
+  let maxX = -Infinity
+  let minY = Infinity
+  let maxY = -Infinity
+  for (let i = 0; i + 1 < nums.length; i += 2) {
+    minX = Math.min(minX, nums[i])
+    maxX = Math.max(maxX, nums[i])
+    minY = Math.min(minY, nums[i + 1])
+    maxY = Math.max(maxY, nums[i + 1])
+  }
+  return { minX, maxX, minY, maxY }
+}
 
-const NEGROS_PATH =
-  'M154 264.7L148.9 263.1L145 259.2L142.1 254.3L137.2 242.3L136.5 234.2L135.8 232L131.5 227L127.5 225L117.2 224.1L111.9 221.3L109.2 220.4L106.6 217.5L102.3 216.6L101.2 214.4L96.6 209.6L94 203.9L90 201L85.3 191.8L86.2 190.7L85.8 189.7L83.7 187.6L81.3 189.3L82.1 182.6L78.8 184.4L79.7 171.2L77.9 167L79.2 165.7L83.8 157.5L85.8 152.1L87.4 151.1L94.9 149.6L97.6 149.5L105.4 151.1L107.4 152L109.1 150.9L115.2 149.6L117.7 148.3L124.1 141.6L127 139.6L129.4 141L131.5 139.9L134.8 135.9L135.6 133.7L135.2 130.7L132.8 120.4L134.4 105.6L133.2 100.3L128.8 90.8L127.9 85.7L129 83.5L133.4 81.9L139.3 75.7L142.2 68.3L146.6 60.7L147.1 58.2L146.6 50.5L144.1 47.9L144.6 44.5L146 42L150.3 37.5L155.7 37.3L160.5 36L170.3 29.8L175.4 27.4L181 27.6L182.1 29.7L185.8 30.1L190.7 33.5L196.5 31.8L198.1 32.7L197.1 34.7L197.2 36L198.3 36.7L201.4 34.3L203.1 34L212.2 36.7L213.8 38.5L215.1 44.4L216.8 46.7L218.5 47.5L218 53.7L213.6 60.7L211.6 65.6L207.9 81.6L206.4 84.3L196.4 95.1L191.1 105.9L190.6 116.5L190 118.9L186.3 126.4L185.3 134.5L184.6 136.7L179.1 144.8L178.1 147.8L176 149.9L174.4 155.4L169.3 161.3L168.7 164L170.3 184.8L169.1 190.7L167.2 190.4L166.2 191L166.1 194.2L171.1 197.6L170.3 200.9L169.2 198.4L167.1 199.6L166.1 202.1L168.3 203.5L171.6 204L172.6 205.3L173.5 210.1L180 215.3L181.8 220.8L188.3 227.5L189.1 232.4L187.9 237.9L185.6 243L179 252.5L177.4 256L169.2 261.1L161.9 261.7Z'
+// Shared context geometry only uses absolute M/L/Z paths. Keep the neighbours
+// that sit whole inside this portrait crop with breathing room — Guimaras, its
+// small islet and Siquijor — and leave out Panay and the other surrounding
+// coasts, which the crop would slice into stray edge fragments.
+const FITTED_ISLANDS = CONTEXT_ISLANDS.filter((d) => {
+  const b = pathBounds(d)
+  return (
+    b.minX >= VIEW.x + 8 &&
+    b.maxX <= VIEW.x + VIEW.w - 8 &&
+    b.minY >= VIEW.y + 8 &&
+    b.maxY <= VIEW.y + VIEW.h - 8
+  )
+})
 
-// Quarter-degree ticks around the neatline; full hairlines on 123°E and on
-// the 10.5°N / 9.5°N parallels.
-const LON_TICKS = [122.25, 122.5, 122.75, 123, 123.25, 123.5, 123.75, 124].map(projectX)
-const LAT_TICKS = [9, 9.25, 9.5, 9.75, 10, 10.25, 10.5, 10.75, 11].map(projectY)
-const MERIDIAN_X = projectX(123)
-const PARALLEL_YS = [projectY(10.5), projectY(9.5)]
+const pctX = (x: number) => `${(((x - VIEW.x) / VIEW.w) * 100).toFixed(3)}%`
+const pctY = (y: number) => `${(((y - VIEW.y) / VIEW.h) * 100).toFixed(3)}%`
+const pctFromRight = (x: number) =>
+  `${(((VIEW.x + VIEW.w - x) / VIEW.w) * 100).toFixed(3)}%`
+const pctFromBottom = (y: number) =>
+  `${(((VIEW.y + VIEW.h - y) / VIEW.h) * 100).toFixed(3)}%`
 
-const PIN_TICKS = 'M0-12.6V-7.4M0 7.4V12.6M-12.6 0H-7.4M7.4 0H12.6'
+// Callout: "Bacolod" sits in the open sea above Guimaras; an elbow leader runs
+// right along its centre line, then drops onto the crosshair axis and stops
+// 3 units clear of the pin's top arm (arms reach 20 units from the centre).
+const CALLOUT = {
+  rightX: 243.5,
+  y: 76,
+  leaderStartX: 247.5,
+  leaderEndY: BACOLOD.y - 23,
+} as const
+const LEADER_PATH = `M${CALLOUT.leaderStartX} ${CALLOUT.y}H${BACOLOD.x}V${CALLOUT.leaderEndY.toFixed(2)}`
+
+// "Negros Island" stacked over the widest inland stretch of the island.
+const ISLAND_LABEL = { x: 283, y: 232 } as const
+// "Philippines" baseline-aligned near the bottom-left of the crop, in open
+// sea west of the southern tip and clear of Siquijor.
+const COUNTRY_LABEL = { x: 88, y: 513 } as const
+
+const LABEL_STYLE: Record<'bacolod' | 'island' | 'country', CSSProperties> = {
+  bacolod: { top: pctY(CALLOUT.y), right: pctFromRight(CALLOUT.rightX) },
+  island: { top: pctY(ISLAND_LABEL.y), left: pctX(ISLAND_LABEL.x) },
+  country: { bottom: pctFromBottom(COUNTRY_LABEL.y), left: pctX(COUNTRY_LABEL.x) },
+}
+
+// Four crosshair arms from the disc edge (12.5) out to 20 map units around
+// Bacolod. Drawn in absolute map coordinates so the entrance scale tweens
+// pivot on the datum itself (GSAP svgOrigin), never drifting off the coast.
+const PIN = BACOLOD
+const PIN_ARMS = [
+  `M${PIN.x - 20} ${PIN.y}H${PIN.x - 12.5}`,
+  `M${PIN.x + 20} ${PIN.y}H${PIN.x + 12.5}`,
+  `M${PIN.x} ${PIN.y - 20}V${PIN.y - 12.5}`,
+  `M${PIN.x} ${PIN.y + 20}V${PIN.y + 12.5}`,
+].join('')
 
 export function AboutLocator() {
   return (
-    <div className="about__locator" aria-hidden="true">
+    <div className="about__poster-map" aria-hidden="true">
       <svg
-        className="about__locator-map"
-        viewBox="0 0 300 300"
+        className="about__map"
+        viewBox={VIEW_BOX}
         preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
         focusable="false"
       >
-        <g className="about__locator-graticule">
-          <line
-            x1={MERIDIAN_X}
-            y1="0"
-            x2={MERIDIAN_X}
-            y2="300"
-            vectorEffect="non-scaling-stroke"
-          />
-          {PARALLEL_YS.map((y) => (
-            <line
-              key={y}
-              x1="0"
-              y1={y}
-              x2="300"
-              y2={y}
+        <defs>
+          <clipPath id={LAND_CLIP_ID}>
+            <path d={NEGROS_LAND} />
+          </clipPath>
+        </defs>
+
+        <g className="about__map-islands">
+          {FITTED_ISLANDS.map((d, index) => (
+            <path
+              key={index}
+              className="about__map-island"
+              d={d}
               vectorEffect="non-scaling-stroke"
             />
           ))}
         </g>
 
-        <g className="about__locator-ticks">
-          {LON_TICKS.map((x) => (
-            <g key={x}>
-              <line x1={x} y1="0" x2={x} y2="3.6" vectorEffect="non-scaling-stroke" />
-              <line x1={x} y1="296.4" x2={x} y2="300" vectorEffect="non-scaling-stroke" />
-            </g>
-          ))}
-          {LAT_TICKS.map((y) => (
-            <g key={y}>
-              <line x1="0" y1={y} x2="3.6" y2={y} vectorEffect="non-scaling-stroke" />
-              <line x1="296.4" y1={y} x2="300" y2={y} vectorEffect="non-scaling-stroke" />
-            </g>
+        <path className="about__map-land" d={NEGROS_LAND} />
+
+        <g className="about__map-contours" clipPath={`url(#${LAND_CLIP_ID})`}>
+          {CONTOUR_LEVELS.map((level) => (
+            <path
+              key={level}
+              d={LAND_CONTOURS[level]}
+              vectorEffect="non-scaling-stroke"
+            />
           ))}
         </g>
 
+        <path className="about__map-coast" d={NEGROS_LAND} />
         <path
-          className="about__locator-land"
-          d={NEGROS_PATH}
+          className="about__map-leader"
+          d={LEADER_PATH}
           vectorEffect="non-scaling-stroke"
         />
 
-        <g transform={`translate(${BACOLOD_X} ${BACOLOD_Y})`}>
-          <line
-            className="about__locator-leader"
-            x1="-31.5"
-            y1="0"
-            x2="-12.5"
-            y2="0"
+        <g className="about__poster-pin">
+          <path
+            className="about__pin-halo"
+            d={PIN_ARMS}
             vectorEffect="non-scaling-stroke"
           />
-          <g className="about__locator-pin-halo">
-            <circle r="5.2" vectorEffect="non-scaling-stroke" />
-            <path d={PIN_TICKS} vectorEffect="non-scaling-stroke" />
-          </g>
-          <g className="about__locator-pin">
-            <circle r="5.2" vectorEffect="non-scaling-stroke" />
-            <path d={PIN_TICKS} vectorEffect="non-scaling-stroke" />
-          </g>
-          <circle className="about__locator-pin-dot" r="1.7" />
+          <circle
+            className="about__pin-disc"
+            cx={PIN.x}
+            cy={PIN.y}
+            r="12.5"
+            vectorEffect="non-scaling-stroke"
+          />
+          <circle
+            className="about__pin-ring"
+            cx={PIN.x}
+            cy={PIN.y}
+            r="8.2"
+            vectorEffect="non-scaling-stroke"
+          />
+          <circle className="about__pin-dot" cx={PIN.x} cy={PIN.y} r="2.9" />
+          <path
+            className="about__pin-arm"
+            d={PIN_ARMS}
+            vectorEffect="non-scaling-stroke"
+          />
         </g>
       </svg>
 
-      <span className="about__locator-label about__locator-label--city">Bacolod</span>
-      <span className="about__locator-label about__locator-label--island">
+      <span
+        className="about__map-label about__map-label--city"
+        style={LABEL_STYLE.bacolod}
+        aria-hidden="true"
+      >
+        Bacolod
+      </span>
+      <span
+        className="about__map-label about__map-label--island"
+        style={LABEL_STYLE.island}
+        aria-hidden="true"
+      >
         <span>Negros</span>
         <span>Island</span>
       </span>
-      <span className="about__locator-label about__locator-label--country">Philippines</span>
-      <span className="about__locator-label about__locator-label--lon">123°E</span>
-      <span className="about__locator-label about__locator-label--lat about__locator-label--lat-n">
-        10.5°N
-      </span>
-      <span className="about__locator-label about__locator-label--lat about__locator-label--lat-s">
-        9.5°N
+      <span
+        className="about__map-label about__map-label--country"
+        style={LABEL_STYLE.country}
+        aria-hidden="true"
+      >
+        Philippines
       </span>
     </div>
   )

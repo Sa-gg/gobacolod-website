@@ -18,29 +18,40 @@
   line-height: 0.94;
 }
 
-.about__title span {
+/* Each display line gets its own reveal mask. The padding keeps descenders
+   (the "g" in "Digital") clear of the clip, and the cancelled margin keeps the
+   original two-line rhythm; nowrap keeps each line to one mask at every width. */
+.about__title-line {
   display: block;
+  overflow: clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
 }
 
-/* Survey Sheet poster ------------------------------------------------------
-   A sage-tint drawing sheet: two-level blueprint grid, 1px ink keyline,
-   corner crop ticks, plate label + registration target, the supplied logo
-   mark (bottom-left) and the Negros Island locator (right). Geometry is
-   proportional to the sheet's inline size (cqw) so it reads as one drawing
-   from 280px to 520px wide; mono labels scale fluidly from 8px up to
-   --step--2 (≈9.1px at a 360px viewport, 11.1px on desktop sheets). The mark
-   keeps 16px bottom inset so its +10px parallax drift never comes closer
-   than 6px to the trim. */
+.about__title-text {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Origin Sheet poster -------------------------------------------------------
+   A sage-tint drawing sheet: two-level blueprint grid, inset keyline, corner
+   crop ticks, a small registration target + "Bacolod, Philippines" caption,
+   the real Negros Island map on the right, and the supplied logo mark
+   bottom-left. Internal geometry is proportional to the sheet's inline size
+   (cqw) so one composition holds from 280px to 520px; labels clamp between
+   8px and the 11.1px micro type step. The map is cropped from the shared
+   520 × 524 hero frame to viewBox 84 36 356 480 (356:480 aspect). */
 
 .about__poster {
-  --poster-edge: var(--space-s);
-  --poster-micro: clamp(0.5rem, 2.78cqw, var(--step--2));
-  --poster-plate: clamp(var(--step--2), 2.55cqw, var(--step--1));
+  --poster-frame: clamp(0.5rem, 1.95cqw, 0.625rem);
+  --poster-pad: clamp(1rem, 4.4cqw, 1.5rem);
+  --poster-micro: clamp(0.5rem, 2.75cqw, var(--step--2));
+  --poster-map-label: clamp(0.5rem, 2.65cqw, 0.6875rem);
 
   position: relative;
   width: 100%;
   max-width: 32.5rem;
-  aspect-ratio: 520 / 360;
+  aspect-ratio: 13 / 10;
   margin-top: var(--space-xl);
   overflow: clip;
   border: 1px solid rgba(14, 29, 62, 0.2);
@@ -59,13 +70,24 @@
   container-type: inline-size;
 }
 
-/* Eight 10px crop-tick arms (one L per corner) sitting 7px inside the trim. */
+/* Inset keyline; the corner crop ticks share its inset so the brackets sit on
+   the frame corners rather than crossing the line. */
+.about__poster::before {
+  position: absolute;
+  inset: var(--poster-frame);
+  z-index: 0;
+  border: 1px solid rgba(14, 29, 62, 0.14);
+  content: '';
+  pointer-events: none;
+}
+
+/* Eight 10px crop-tick arms (one L per corner) starting at the keyline corner. */
 .about__poster-crops {
-  --crop-inset: 7px;
+  --crop-inset: var(--poster-frame);
 
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 5;
   background-image:
     linear-gradient(var(--tick-sage), var(--tick-sage)),
     linear-gradient(var(--tick-sage), var(--tick-sage)),
@@ -97,65 +119,22 @@
   pointer-events: none;
 }
 
-.about__poster-coords {
+/* Caption row: registration target + place name, top-left inside the keyline. */
+.about__poster-head {
   position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
+  top: var(--poster-pad);
+  left: var(--poster-pad);
   z-index: 3;
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-s);
-  padding: var(--space-m) var(--space-m) 0;
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  line-height: 1.4;
-}
-
-/* Plate block: sheet name over the plate code + riso registration target. */
-.about__poster-plate {
-  position: absolute;
-  top: clamp(44.5px, 9.5cqw, 49.2px);
-  left: 9.25cqw;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: center;
+  gap: var(--space-2xs);
   pointer-events: none;
 }
 
-.about__poster-sheet {
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--poster-micro);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
-
-.about__poster-code {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--poster-plate);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  line-height: 1.25;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
 .about__poster-reg {
-  width: clamp(0.875rem, 3.2cqw, 1.125rem);
-  height: clamp(0.875rem, 3.2cqw, 1.125rem);
+  width: clamp(1rem, 4cqw, 1.375rem);
+  height: auto;
+  aspect-ratio: 1 / 1;
   flex: none;
   overflow: visible;
 }
@@ -166,7 +145,7 @@
   fill: none;
 }
 
-/* Brand-orange ghost ring pulled ~1px off register behind the navy target. */
+/* Brand-orange ghost ring pulled off register behind the navy target. */
 .about__poster-reg-ghost {
   stroke: var(--accent);
   stroke-width: 1.3px;
@@ -178,153 +157,9 @@
   stroke-width: 1px;
 }
 
-/* Negros Island locator. Square 300-unit viewBox; the 1px neatline is the
-   border, the sea stays transparent so the poster grid reads through. */
-.about__locator {
-  position: absolute;
-  top: clamp(44.5px, 9.5cqw, 49.2px);
-  right: var(--space-m);
-  z-index: 1;
-  width: 47cqw;
-  height: 47cqw;
-  border: 1px solid rgba(14, 29, 62, 0.22);
-  pointer-events: none;
-}
-
-.about__locator-map {
-  width: 100%;
-  height: 100%;
-}
-
-.about__locator-graticule,
-.about__locator-ticks,
-.about__locator-leader,
-.about__locator-pin-halo,
-.about__locator-pin {
-  fill: none;
-}
-
-.about__locator-graticule {
-  stroke: rgba(14, 29, 62, 0.16);
-  stroke-width: 1px;
-}
-
-.about__locator-ticks {
-  stroke: rgba(14, 29, 62, 0.32);
-  stroke-width: 1px;
-}
-
-.about__locator-land {
-  fill: var(--sage);
-  stroke: var(--ink);
-  stroke-linejoin: round;
-  stroke-opacity: 0.85;
-  stroke-width: 1px;
-}
-
-.about__locator-leader {
-  stroke: var(--ink);
-  stroke-opacity: 0.55;
-  stroke-width: 1px;
-}
-
-/* Knockout halo keeps the crosshair legible across the coastline. */
-.about__locator-pin-halo {
-  stroke: var(--sage-tint);
-  stroke-width: 3.6px;
-}
-
-.about__locator-pin {
-  stroke: var(--ink);
-  stroke-width: 1px;
-}
-
-.about__locator-pin-dot {
-  fill: var(--ink);
-}
-
-/* Map labels sit on exact viewBox percentages:
-   Bacolod (144.1, 66.1) · Island (126, 174) · Country (150, 286)
-   10.5°N (y 87.5) · 9.5°N (y 208.5) · 123°E (x 150). */
-.about__locator-label {
-  position: absolute;
+.about__poster-caption {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--poster-micro);
-  font-weight: 500;
-  line-height: 1.2;
-  text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.about__locator-label--city {
-  top: 22.03%;
-  right: 63%;
-  letter-spacing: 0.08em;
-  transform: translateY(-50%);
-}
-
-.about__locator-label--island {
-  top: 58%;
-  left: 42%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  letter-spacing: 0.04em;
-  text-align: center;
-  transform: translate(-50%, -50%);
-}
-
-.about__locator-label--country {
-  top: 95.33%;
-  left: 50%;
-  color: var(--ink-2);
-  letter-spacing: 0.16em;
-  text-indent: 0.16em;
-  transform: translate(-50%, -50%);
-}
-
-.about__locator-label--lon {
-  top: 5px;
-  left: 50%;
-  color: var(--ink-3);
-  letter-spacing: 0.06em;
-  transform: translateX(calc(-100% - 4px));
-}
-
-.about__locator-label--lat {
-  right: 5px;
-  color: var(--ink-3);
-  letter-spacing: 0.06em;
-  transform: translateY(calc(-100% - 1px));
-}
-
-.about__locator-label--lat-n {
-  top: 29.17%;
-}
-
-.about__locator-label--lat-s {
-  top: 69.5%;
-}
-
-.about__poster-mark {
-  position: absolute;
-  bottom: var(--poster-edge);
-  left: clamp(var(--space-m), 5vw, var(--space-xl));
-  z-index: 2;
-  width: auto;
-  height: 58%;
-}
-
-.about__poster-note {
-  position: absolute;
-  right: var(--space-m);
-  bottom: calc(var(--poster-edge) + var(--step--2) * 1.45 + 2px);
-  z-index: 3;
-  margin: 0;
-  color: var(--ink-3);
   font-family: var(--font-mono);
   font-size: var(--poster-micro);
   font-weight: 500;
@@ -334,74 +169,151 @@
   white-space: nowrap;
 }
 
-.about__poster-caption {
+/* Portrait map field on the right: 46.72cqw wide at 356:480. At the 520px
+   sheet it runs 243 × 328px, leaving a clear column between the map and the
+   mark (right edge ~206px). */
+.about__poster-map {
   position: absolute;
-  right: var(--space-m);
-  bottom: var(--poster-edge);
-  z-index: 3;
+  top: clamp(1.75rem, 8.4cqw, 2.75rem);
+  right: clamp(0.625rem, 3.1cqw, 1rem);
+  z-index: 1;
+  width: 46.72cqw;
+  aspect-ratio: 356 / 480;
+  pointer-events: none;
+}
+
+.about__map {
+  width: 100%;
+  height: 100%;
+}
+
+/* Sea is the poster field itself (grid reads through); context islands sit in
+   sage with an ink hairline, Negros is solid navy with paper contours. */
+.about__map-island {
+  fill: var(--sage);
+  stroke: var(--ink);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.7;
+}
+
+.about__map-land {
+  fill: var(--ink);
+}
+
+.about__map-contours path {
+  fill: none;
+  stroke: var(--ink-inverse);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.32;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Coast path stays in user units so DrawSVG measures cleanly; the 2-unit ink
+   stroke merges into the navy fill at rest and reads as the inked edge. */
+.about__map-coast {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about__map-leader {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1px;
+  stroke-linejoin: miter;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Bacolod crosshair: paper knockout disc so it reads over the coastline,
+   thin ink ring, brand-orange ring, navy dot and ink arms with paper halos. */
+.about__pin-halo {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 3.6px;
+  vector-effect: non-scaling-stroke;
+}
+
+.about__pin-disc {
+  fill: var(--paper);
+  fill-opacity: 0.94;
+  stroke: var(--ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.about__pin-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.9px;
+  vector-effect: non-scaling-stroke;
+}
+
+.about__pin-dot {
+  fill: var(--ink);
+}
+
+.about__pin-arm {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Map labels are HTML overlaid by percentage of the crop, so type stays at a
+   legible size from 280px to 520px sheets. Coordinates live in AboutLocator. */
+.about__map-label {
+  position: absolute;
+  z-index: 2;
   margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--poster-map-label);
+  font-weight: 500;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.about__map-label--city {
+  color: var(--ink);
+  letter-spacing: 0.08em;
+  transform: translateY(-50%);
+}
+
+.about__map-label--island {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink-inverse);
+  letter-spacing: 0.06em;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.about__map-label--country {
   color: var(--ink-2);
-  text-align: right;
+  letter-spacing: 0.04em;
 }
 
-/* Compact sheet (content box ≤ 446px, i.e. sheets under ~450px wide:
-   phones and the two-column tablet lead). */
-@container (max-width: 446px) {
-  .about__poster-coords {
-    padding-top: var(--space-s);
-  }
-
-  .about__poster-plate {
-    top: 37px;
-    left: var(--space-m);
-  }
-
-  .about__poster-code {
-    font-size: var(--step--2);
-  }
-
-  .about__poster-note {
-    letter-spacing: 0.03em;
-  }
-
-  .about__locator {
-    top: 37px;
-    /* 42.3cqw at a 331px sheet, growing as the sheet widens. */
-    width: min(47cqw, calc(42.3cqw + (100cqw - 329px) * 0.15));
-    height: min(47cqw, calc(42.3cqw + (100cqw - 329px) * 0.15));
-  }
-
-  .about__locator-label--island {
-    letter-spacing: 0;
-  }
-
-  /* Drop the parallels' labels below their lines, away from the NE coast. */
-  .about__locator-label--lat {
-    transform: translateY(2px);
-  }
-
-  .about__poster-mark {
-    left: var(--space-m);
-  }
+/* Supplied mark, untouched: full-colour artwork, no filter/box/blend. The
+   bottom inset grows to 24–28px on desktop sheets, so the +12px scroll drift
+   still leaves at least 12px of clearance above the trim. */
+.about__poster-mark {
+  position: absolute;
+  bottom: clamp(1rem, 6cqw, 1.75rem);
+  left: clamp(1rem, 5cqw, 2rem);
+  z-index: 2;
+  width: auto;
+  height: 58%;
+  pointer-events: none;
+  user-select: none;
 }
 
-/* Very narrow sheets (content box ≤ 322px, i.e. viewports under ~345px):
-   shrink the frame and caption so the footer, mark and locator stay clear. */
-@container (max-width: 322px) {
-  .about__poster-plate {
-    top: 35px;
-  }
-
-  .about__poster .about__poster-caption {
-    font-size: clamp(0.5625rem, 3.4cqw, var(--step--2));
-  }
-
-  .about__locator {
-    top: 35px;
-    width: 38cqw;
-    height: 38cqw;
-  }
-}
+/* Right column ------------------------------------------------------------- */
 
 .about__content {
   grid-column: 7 / span 6;
@@ -431,9 +343,13 @@
   margin-top: var(--space-xl);
 }
 
-.about__principles li {
-  padding-top: var(--space-s);
-  border-top: 1px solid var(--ink);
+/* Real rule element (not a border) so the one-shot entrance can draw it. */
+.about__principle-rule {
+  display: block;
+  height: 1px;
+  margin-bottom: var(--space-s);
+  background: var(--ink);
+  transform-origin: 0 50%;
 }
 
 .about__principles h4 {
@@ -449,6 +365,10 @@
   color: var(--ink-2);
   font-size: var(--step--1);
   line-height: 1.52;
+}
+
+.about__cta-row {
+  margin-top: var(--space-l);
 }
 
 @media (max-width: 1024px) {
@@ -494,16 +414,30 @@
   }
 
   .about__principles li {
-    padding-block: var(--space-s);
-    border-top: 1px solid var(--line);
+    padding-bottom: var(--space-s);
   }
 
-  .about__principles li:first-child {
-    border-top-color: var(--ink);
+  .about__principle-rule {
+    background: var(--line);
+  }
+
+  .about__principles li:first-child .about__principle-rule {
+    background: var(--ink);
   }
 
   .about__principles li:last-child {
-    border-bottom: 1px solid var(--ink);
+    position: relative;
+    padding-bottom: 0;
+  }
+
+  .about__principles li:last-child::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: var(--ink);
+    content: '';
   }
 
   .about__principles p {

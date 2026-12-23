@@ -1,12 +1,17 @@
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import './ServiceSchematic.css'
 
 /**
- * Bespoke blueprint plates for Services S.01–S.06.
- * Each plate is a hand-authored 340 × 270 orthogonal flow: ink blocks with
+ * Factual blueprints for the six services.
+ * Each figure is a hand-authored 340 × 270 orthogonal flow: ink blocks with
  * 1px frames, 1px paper-alpha connectors with 90° elbows, sage junction
  * dots at branch and merge points, directional ticks, and exactly one
- * orange-filled origin node. All labels come from the service copy.
+ * orange origin node (`.ss-origin`). Labels come from the service copy.
+ *
+ * The SVG is decorative artwork inside a single `role="img"` figure; the
+ * figure's aria-label is the one accessible summary per sheet. `.ss-wire`,
+ * `.ss-node`, `.ss-origin`, `.ss-junction` and `.ss-tick` are the hooks the
+ * pinned Services scene animates with CSS keyframes (ServiceSchematic.css).
  */
 
 const VIEWBOX = '0 0 340 270'
@@ -53,7 +58,7 @@ type NodeProps = {
 
 function Node({ x, y, w, h, origin = false, children }: NodeProps) {
   return (
-    <g className={origin ? 'ss-node ss-node--origin' : 'ss-node'}>
+    <g className={origin ? 'ss-node ss-node--origin ss-origin' : 'ss-node'}>
       <rect className="ss-node__box" x={x} y={y} width={w} height={h} rx={4} />
       {children}
     </g>
@@ -123,7 +128,7 @@ function Note({ x, y, size = 12, children }: Omit<TextProps, 'weight' | 'anchor'
   )
 }
 
-/* S.01 — Custom Software Development: build stack with an ongoing-development rail. */
+/* S.01 — Custom software: build stack with an ongoing-improvements rail. */
 function Plate01() {
   return (
     <>
@@ -142,8 +147,8 @@ function Plate01() {
 
       <Node x={12} y={12} w={150} h={58} origin>
         <Code x={24} y={27}>01</Code>
-        <Label x={24} y={44} weight={630}>Discovery &amp;</Label>
-        <Label x={24} y={60.5} weight={630}>architecture</Label>
+        <Label x={24} y={44} weight={630}>Planning &amp;</Label>
+        <Label x={24} y={60.5} weight={630}>system design</Label>
       </Node>
       <Node x={12} y={86} w={150} h={44}>
         <Code x={24} y={101}>02</Code>
@@ -160,13 +165,13 @@ function Plate01() {
       <Node x={204} y={14} w={128} h={60}>
         <Code x={216} y={29}>05</Code>
         <Label x={216} y={46} size={14.5}>Ongoing</Label>
-        <Label x={216} y={63} size={14.5}>development</Label>
+        <Label x={216} y={63} size={14.5}>improvements</Label>
       </Node>
     </>
   )
 }
 
-/* S.02 — Business Systems & ERP: three streams merge into one connected hub, then POS and reporting. */
+/* S.02 — Business systems & ERP: three streams merge into one connected hub, then POS/branches and reporting. */
 function Plate02() {
   return (
     <>
@@ -194,7 +199,7 @@ function Plate02() {
         <Code x={104} y={105}>02</Code>
         <Label x={104} y={124} weight={630}>One connected system</Label>
       </Node>
-      <Note x={104} y={154}>Role-based access &amp; approvals</Note>
+      <Note x={104} y={154}>Staff roles &amp; approvals</Note>
       <Node x={200} y={178} w={132} h={60}>
         <Code x={212} y={193}>03</Code>
         <Label x={212} y={212} size={14.5}>POS &amp; branch</Label>
@@ -204,13 +209,13 @@ function Plate02() {
         <Code x={22} y={183}>04</Code>
         <Label x={22} y={201}>Operations &amp;</Label>
         <Label x={22} y={218}>management</Label>
-        <Label x={22} y={235}>reporting</Label>
+        <Label x={22} y={235}>reports</Label>
       </Node>
     </>
   )
 }
 
-/* S.03 — Web Applications & Platforms: audiences merge into the platform, flows follow, admin controls close. */
+/* S.03 — Web apps & portals: audiences merge into the portal or platform, then booking/ordering/payments, with admin controls. */
 function Plate03() {
   return (
     <>
@@ -241,7 +246,7 @@ function Plate03() {
       <Node x={172} y={120} w={158} h={64}>
         <Code x={184} y={136}>03</Code>
         <Label x={184} y={157}>Booking, ordering</Label>
-        <Label x={184} y={174}>&amp; payment</Label>
+        <Label x={184} y={174}>&amp; payments</Label>
       </Node>
       <Node x={10} y={206} w={152} h={48}>
         <Code x={22} y={222}>04</Code>
@@ -251,7 +256,7 @@ function Plate03() {
   )
 }
 
-/* S.04 — Education Technology & LMS: a term spine with five alternating stations. */
+/* S.04 — School systems: a school-year spine with five alternating stations. */
 function Plate04() {
   return (
     <>
@@ -297,7 +302,7 @@ function Plate04() {
   )
 }
 
-/* S.05 — Information Management Systems: scattered sources merge into structured records, then approvals and reports. */
+/* S.05 — Records & document systems: scattered sources merge into structured records, then approvals and reports. */
 function Plate05() {
   return (
     <>
@@ -333,13 +338,13 @@ function Plate05() {
       <Node x={10} y={174} w={156} h={64}>
         <Code x={22} y={190}>05</Code>
         <Label x={22} y={212} size={17} weight={620}>Reports</Label>
-        <Sub x={22} y={229}>leaders can rely on</Sub>
+        <Sub x={22} y={229}>leaders can trust</Sub>
       </Node>
     </>
   )
 }
 
-/* S.06 — Automation & Digital Solutions: tools and manual steps merge into integration, then climb to the roadmap. */
+/* S.06 — Automation & integrations: tools and manual steps merge into integration, then climb to the roadmap. */
 function Plate06() {
   return (
     <>
@@ -381,46 +386,39 @@ function Plate06() {
 }
 
 type Schematic = {
-  label: string
   ariaLabel: string
   art: ReactNode
 }
 
 const schematics: Record<string, Schematic> = {
   'S.01': {
-    label: 'Build flow',
     ariaLabel:
-      'Custom software flow: Discovery and architecture, then Data model, Interface, and Integrations, with Ongoing development alongside them.',
+      'Custom software flow: Planning and system design, then Data model, Interface, and Integrations, with Ongoing improvements alongside.',
     art: <Plate01 />,
   },
   'S.02': {
-    label: 'Operations flow',
     ariaLabel:
-      'Business systems flow: Sales, Inventory, and Purchasing feed One connected system with role-based access and approvals, then POS and branch operations, then Operations and management reporting.',
+      'Business systems flow: Sales, Inventory, and Purchasing feed One connected system with staff roles and approvals, then POS and branch operations and Operations and management reports.',
     art: <Plate02 />,
   },
   'S.03': {
-    label: 'Platform flow',
     ariaLabel:
-      'Web platform flow: Customers, Partners, and Staff enter a Portal or platform, then Booking, ordering, and payment, ending at Admin controls.',
+      'Web apps flow: Customers, Partners, and Staff use a Portal or platform, then Booking, ordering, and payments, with Admin controls.',
     art: <Plate03 />,
   },
   'S.04': {
-    label: 'Academic cycle',
     ariaLabel:
-      'Education technology flow: Admissions, Enrollment, Learning with an LMS, Records, grades and attendance, and Portals.',
+      'School systems flow: Admissions, Enrollment, Learning with an LMS, Records, grades, and attendance, then Portals.',
     art: <Plate04 />,
   },
   'S.05': {
-    label: 'Records flow',
     ariaLabel:
-      'Information management flow: Paper forms and Shared drives merge into Structured records with clear ownership, then Approvals and audit, then Reports that leaders can rely on.',
+      'Records flow: Paper forms and Shared drives merge into Structured records with clear ownership, then Approvals and audit, then Reports leaders can trust.',
     art: <Plate05 />,
   },
   'S.06': {
-    label: 'Roadmap flow',
     ariaLabel:
-      'Automation flow: Existing tools and manual steps merge through Integration and migration, then Automated workflow and notifications, then Roadmap.',
+      'Automation flow: Existing tools and Manual steps merge through Integration and migration, then Automated workflow and notifications, then Roadmap.',
     art: <Plate06 />,
   },
 }
@@ -429,16 +427,13 @@ type ServiceSchematicProps = {
   code: string
 }
 
-export function ServiceSchematic({ code }: ServiceSchematicProps) {
+// Static artwork keyed by `code`: memo keeps static tab switches from
+// re-rendering five offscreen diagrams.
+export const ServiceSchematic = memo(function ServiceSchematic({ code }: ServiceSchematicProps) {
   const schematic = schematics[code] ?? schematics['S.01']
 
   return (
     <figure className="service-schematic" role="img" aria-label={schematic.ariaLabel}>
-      <div className="service-schematic__head" aria-hidden="true">
-        <span>Fig. {code}</span>
-        <span>{schematic.label}</span>
-      </div>
-
       <svg
         className="service-schematic__svg"
         viewBox={VIEWBOX}
@@ -447,17 +442,6 @@ export function ServiceSchematic({ code }: ServiceSchematicProps) {
       >
         {schematic.art}
       </svg>
-
-      <div className="service-schematic__legend" aria-hidden="true">
-        <span className="service-schematic__key">
-          <span className="service-schematic__key-mark service-schematic__key-mark--origin" />
-          Origin
-        </span>
-        <span className="service-schematic__key">
-          <span className="service-schematic__key-mark service-schematic__key-mark--junction" />
-          Junction
-        </span>
-      </div>
     </figure>
   )
-}
+})

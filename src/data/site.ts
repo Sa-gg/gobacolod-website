@@ -64,7 +64,7 @@ export const site = {
   name: 'GoBacolod',
   tagline: 'Local roots. Digital reach.',
   description:
-    'GoBacolod designs and builds custom software, web applications, and digital systems for businesses, schools, NGOs, and public institutions. Based in Bacolod, Philippines.',
+    'GoBacolod is a software studio in Bacolod, Philippines. We design and build custom systems for businesses, schools, NGOs, and government offices.',
   url: siteUrl,
   email: contactEmail,
   github: 'https://github.com/Sa-gg',
@@ -86,16 +86,18 @@ export const navItems: NavItem[] = [
   { label: 'Services', href: '#services' },
   { label: 'Industries', href: '#industries' },
   { label: 'Our work', href: '#work' },
-  { label: 'Approach', href: '#approach' },
+  { label: 'How we work', href: '#approach' },
   { label: 'About', href: '#about' },
 ]
 
 export const fieldNotes = [
   'Local roots',
   'Digital reach',
-  'School systems',
+  'Custom software',
   'Business systems',
-  'Web platforms',
+  'Web apps',
+  'School systems',
+  'Records',
   'Automation',
   'Bacolod, Philippines',
 ]
@@ -103,91 +105,91 @@ export const fieldNotes = [
 export const services: Service[] = [
   {
     code: 'S.01',
-    name: 'Custom Software Development',
+    name: 'Custom software',
     description:
-      'When an off-the-shelf tool does not fit the way you work, we design and build software around your actual processes. From the data model and interface to the integrations that connect it all, every part is shaped for the job.',
+      "When a ready-made tool doesn't fit how you work, we build software around your process, from first screen to final report.",
     deliverables: [
-      'Discovery and system architecture',
+      'Planning and system design',
       'Custom internal tools and dashboards',
-      'API and system integrations',
-      'Ongoing product development',
+      'Connections to your other systems',
+      'Ongoing improvements and new features',
     ],
-    fit: 'Organizations with a process that is unique, changing, or too important for a workaround.',
+    fit: 'Your process is unique, changing, or too important for a workaround.',
   },
   {
     code: 'S.02',
-    name: 'Business Systems & ERP',
+    name: 'Business systems & ERP',
     description:
-      'Bring the records that run your organization into one connected system. We replace scattered spreadsheets and disconnected tools with software that reflects how teams actually work.',
+      "Bring sales, stock, purchasing, and branches into one connected system, replacing scattered spreadsheets and tools that don't talk to each other.",
     deliverables: [
       'Sales, inventory, and purchasing',
-      'POS and branch operations',
-      'Role-based access and approvals',
-      'Operations and management reporting',
+      'Point of sale (POS) and branch operations',
+      'Staff roles and approvals',
+      'Operations and management reports',
     ],
-    fit: 'Growing businesses managing stock, people, sales, and reporting across teams or branches.',
+    fit: 'You manage stock, staff, sales, and reports across teams or branches.',
   },
   {
     code: 'S.03',
-    name: 'Web Applications & Platforms',
+    name: 'Web apps & portals',
     description:
-      'We build fast, dependable web applications for customers, partners, and staff — from public portals and booking platforms to the internal tools that keep daily work moving.',
+      'Fast, secure web apps for customers, partners, and staff, from public portals and booking to the internal tools that keep work moving.',
     deliverables: [
       'Customer, member, and staff portals',
-      'Booking, ordering, and payment flows',
-      'Progressive web apps that work offline',
-      'Administrative dashboards and controls',
+      'Booking, ordering, and payments',
+      'Apps that keep working offline',
+      'Admin dashboards and controls',
     ],
-    fit: 'Organizations that need a secure, responsive product people rely on every day.',
+    fit: 'You need a secure, reliable app people use every day.',
   },
   {
     code: 'S.04',
-    name: 'Education Technology & LMS',
+    name: 'School systems',
     description:
-      'Software for the full academic cycle: reaching prospective students, enrolling them, supporting teaching, and keeping records accurate long after the term ends.',
+      'Software for the whole school year: admissions, enrollment, learning, grades, and records that stay accurate long after the term ends.',
     deliverables: [
       'Admissions and enrollment',
-      'Learning management systems',
-      'Student records and grading',
+      'Learning management system (LMS)',
+      'Student records and grades',
       'Teacher, student, and parent portals',
     ],
-    fit: 'Schools, colleges, training centers, and education groups.',
+    fit: "You're a school, college, training center, or education group.",
   },
   {
     code: 'S.05',
-    name: 'Information Management Systems',
+    name: 'Records & document systems',
     description:
-      'Turn paper forms, shared drives, and manual trackers into a structured, searchable system with clear ownership, audit trails, and reports leaders can rely on.',
+      'Turn paper forms, shared drives, and manual trackers into one searchable system, with clear ownership and reports leaders can trust.',
     deliverables: [
       'Document and records management',
       'Project, case, and beneficiary tracking',
-      'Approval and workflow tracking',
-      'Reporting and data visualization',
+      'Approvals and workflow tracking',
+      'Reports and dashboards',
     ],
-    fit: 'NGOs, public institutions, and teams whose work depends on accurate, accountable records.',
+    fit: "You're an NGO, public office, or team that runs on accurate records.",
   },
   {
     code: 'S.06',
-    name: 'Automation & Digital Solutions',
+    name: 'Automation & integrations',
     description:
-      'We connect the tools you already use, remove repetitive manual steps, and help you plan a digital transformation that starts with practical wins rather than a big-bang overhaul.',
+      'We connect the tools you already use and remove repetitive manual steps, starting with practical wins instead of a big overhaul.',
     deliverables: [
       'Workflow automation and notifications',
-      'System integration and data migration',
-      'Legacy process modernization',
-      'Digital roadmaps and technology advising',
+      'Connecting systems and moving data',
+      'Modernizing older tools',
+      'Practical roadmaps and tech advice',
     ],
-    fit: 'Organizations ready to reduce manual work and get more from the systems they already have.',
+    fit: 'You want less manual work and more from the tools you already have.',
   },
 ]
 
 export const sectors: Sector[] = [
   {
     code: 'BIZ',
-    shortLabel: 'Business',
-    title: 'Businesses & enterprises',
+    shortLabel: 'Businesses',
+    title: 'Businesses',
     description:
-      'Growing companies need one source of truth for sales, stock, people, and finances, without stitching together five tools that do not talk to each other.',
+      "Growing companies need one place for sales, stock, people, and finances — not five tools that don't talk to each other.",
     systems: [
       'ERP and inventory systems',
       'POS and branch operations',
@@ -197,23 +199,23 @@ export const sectors: Sector[] = [
   },
   {
     code: 'EDU',
-    shortLabel: 'Education',
+    shortLabel: 'Schools',
     title: 'Schools & universities',
     description:
-      'Academic teams need systems that make enrollment, teaching, records, and communication easier for staff, students, and families.',
+      'Schools need systems that make admissions, enrollment, learning, records, and communication easier for staff, students, and families.',
     systems: [
       'Admissions and enrollment',
-      'Learning management systems',
-      'Student information systems',
+      'Learning management systems (LMS)',
+      'Student records',
       'Parent and alumni portals',
     ],
   },
   {
     code: 'NGO',
-    shortLabel: 'Nonprofits',
+    shortLabel: 'NGOs',
     title: 'NGOs & nonprofits',
     description:
-      'Nonprofits need dependable tools for projects, beneficiaries, donors, and field reporting, even when teams work across scattered sites.',
+      'Nonprofits need dependable tools for projects, beneficiaries, donors, and field reports — even when teams work across scattered sites.',
     systems: [
       'Beneficiary databases',
       'Project and grant tracking',
@@ -223,15 +225,15 @@ export const sectors: Sector[] = [
   },
   {
     code: 'GOV',
-    shortLabel: 'Public sector',
-    title: 'Government & public institutions',
+    shortLabel: 'Government',
+    title: 'Government & public offices',
     description:
-      'Public institutions need secure, transparent systems that bring services, records, and inter-office workflows into one accountable process.',
+      'Government offices need secure systems for records, permits, requests, and work between departments.',
     systems: [
-      'E-services portals',
+      'Online services portals',
       'Records and document tracking',
       'Permits and licensing',
-      'Inter-office workflow systems',
+      'Workflows between offices',
     ],
   },
 ]
@@ -241,54 +243,52 @@ export const processSteps: ProcessStep[] = [
     number: '01',
     title: 'Understand',
     description:
-      'We listen first. We map how work moves through your organization, where information gets stuck, and what a good outcome looks like for your team.',
-    output: 'Problem map & priorities',
+      'We listen and learn how your work flows today: where things get stuck, and what a good result looks like.',
+    output: 'A clear list of problems and priorities',
   },
   {
     number: '02',
     title: 'Plan',
     description:
-      'We turn that into a clear scope, system architecture, timeline, and budget. You know what will be built, what it will cost, and what happens first.',
-    output: 'Scope, architecture & roadmap',
+      'We turn that into a plan you can review: what will be built, what it will cost, and what happens first.',
+    output: 'A written plan: scope, timeline, budget, and what happens first',
   },
   {
     number: '03',
     title: 'Design & Build',
     description:
-      'We design the interface around real users, then build in short, reviewable increments. You see working software early and can steer as we go.',
-    output: 'Working software in reviews',
+      'We design the screens around the people who will use them, then build in short rounds you can review.',
+    output: 'Working software to try as we go',
   },
   {
     number: '04',
     title: 'Deploy',
     description:
-      'We migrate data, test with your team, and launch carefully. Training and plain-language documentation are part of the handover.',
-    output: 'Live system & handover',
+      'We move your data, test with your team, and launch carefully. Training and plain-language guides are part of the handover.',
+    output: 'A live system, training, and handover',
   },
   {
     number: '05',
     title: 'Support',
     description:
-      'We stay close after launch with fixes, improvements, and advice as your organization changes. The system should keep earning its place.',
-    output: 'Ongoing support & improvements',
+      'We stay close after launch with fixes, improvements, and advice as your organization changes.',
+    output: 'Ongoing support and improvements',
   },
 ]
 
 export const principles: Principle[] = [
   {
     title: 'Start with the work',
-    description:
-      'We learn how decisions, handovers, and records actually move before we propose a feature.',
+    description: 'We learn how your work really flows before we suggest features.',
   },
   {
     title: 'Design for real users',
     description:
-      'A system only works when staff, students, customers, or citizens can use it without a manual.',
+      'A good system works for staff, students, customers, or citizens without a manual.',
   },
   {
     title: 'Stay useful after launch',
-    description:
-      'We plan for training, maintenance, and change from day one, not as an afterthought.',
+    description: 'We plan for training, maintenance, and change from day one.',
   },
 ]
 
@@ -299,7 +299,7 @@ export const projects: Project[] = [
     title: 'School ERP Suite',
     type: 'Connected school operations for Philippine junior high schools',
     description:
-      'A four-part school ERP suite for Philippine public junior high schools — bringing enrollment, sectioning, learning, remediation, timetabling, and official class records into one connected ecosystem.',
+      'One school system with four connected parts — enrollment, learning, timetables, and grades — for Philippine public junior high schools.',
     modules: [
       { name: 'EnrollPro', role: 'Enrollment, sectioning, learner records, and School Form 1' },
       { name: 'AIMS', role: 'Learning materials, AI-assisted quizzes, mastery locks, and interventions' },
@@ -313,7 +313,7 @@ export const projects: Project[] = [
     image: schoolErpImage,
     imageAlt:
       'EnrollPro login screen for Hinigaran National High School listing the connected EnrollPro, AIMS, ATLAS, and SMART systems',
-    caption: 'ENROLLPRO LOGIN / CONNECTED SCHOOL SYSTEMS',
+    caption: 'EnrollPro login screen',
   },
   {
     id: 'beehive',
@@ -321,10 +321,10 @@ export const projects: Project[] = [
     title: 'Beehive',
     type: 'Restaurant POS & management system',
     description:
-      'A complete restaurant operations system covering point of sale, orders, inventory, staff roles, and sales reporting. Its offline-first PWA edition keeps working data on the device, so a café or restaurant can keep serving when the connection drops.',
+      'A restaurant system for point of sale, orders, inventory, staff roles, and sales reports. The live app works offline, so service keeps going when the connection drops.',
     highlights: [
-      'Offline-first PWA with on-device data',
-      'POS, orders, and kitchen flow',
+      'Works offline — data stays on the device',
+      'Point of sale, orders, and kitchen flow',
       'Inventory, staff roles, and sales reports',
     ],
     tech: ['React', 'TypeScript', 'IndexedDB', 'PostgreSQL'],
@@ -334,9 +334,6 @@ export const projects: Project[] = [
     image: beehiveImage,
     imageAlt:
       'Beehive restaurant point-of-sale interface showing a product menu and order controls',
-    caption: 'BEEHIVE / RESTAURANT POS INTERFACE',
+    caption: 'Beehive point-of-sale screen',
   },
 ]
-
-export const featuredProject = projects[0]
-export const secondaryProjects = projects.slice(1)

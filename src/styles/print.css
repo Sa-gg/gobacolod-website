@@ -1,0 +1,1058 @@
+/*
+ * Print — the complete site as a static document.
+ *
+ * Imported last in src/main.tsx so these rules win over component stylesheets.
+ * `!important` is deliberate: the pinned scenes leave inline GSAP transforms,
+ * clip-paths, stroke dashes and opacity/visibility values behind once a visitor
+ * has scrolled (data-motion="on"), and print must clear every one of them.
+ */
+
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  /* ------------------------------------------------------------------------
+     Page setup: natural document flow, backgrounds kept so navy sheets stay
+     readable, no motion.
+     ------------------------------------------------------------------------ */
+
+  html {
+    height: auto !important;
+    overflow: visible !important;
+    scroll-behavior: auto !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  html,
+  body,
+  #root,
+  main {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #root {
+    display: block !important;
+    isolation: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  p,
+  li {
+    orphans: 2;
+    widows: 2;
+  }
+
+  figure,
+  img,
+  svg {
+    max-width: 100% !important;
+  }
+
+  /* Tighter vertical rhythm so all content fits a short, meaningful packet. */
+  .section,
+  .industries,
+  .approach {
+    padding-block: 1.25rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     Interface chrome and motion-only decoration never print.
+     ------------------------------------------------------------------------ */
+
+  .skip-link,
+  .menu-toggle,
+  .mobile-menu,
+  .site-header__actions, /* header CTA (repeated in the page) + Menu toggle */
+  .hero__hint,
+  .services__hint,
+  .industries__hint,
+  .work__hint,
+  .work__hint-arrow,
+  .approach__hint,
+  .service-tabs,
+  .industries__rail,
+  .industries__thread,
+  .industries__scale,
+  .approach__rail,
+  .approach__rail-top,
+  .approach__vrail,
+  .approach__folio,
+  .approach__ghost-mask,
+  .approach__ghost,
+  .approach__sheet-count,
+  .work__track,
+  .work__handoff,
+  .work__annos,
+  .work__plate-bar,
+  .service-panel__decor,
+  .station__ghost,
+  .about__poster-crops,
+  .brief-panel__crop {
+    display: none !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     Header — static brand + full navigation once, never sticky/repeated.
+     ------------------------------------------------------------------------ */
+
+  .site-header {
+    position: static !important;
+    top: auto !important;
+    z-index: auto !important;
+    margin-bottom: 0 !important;
+    transform: none !important;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+
+  .site-header__inner,
+  .site-header.is-condensed .site-header__inner {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    min-height: 0 !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: var(--space-xs) var(--space-m) !important;
+    padding-block: var(--space-s) !important;
+  }
+
+  .site-nav {
+    display: block !important;
+    justify-self: auto !important;
+  }
+
+  .site-nav__list {
+    flex-wrap: wrap !important;
+    gap: var(--space-3xs) var(--space-m) !important;
+  }
+
+  .site-nav__link {
+    padding-block: 0 !important;
+    font-size: var(--step--1) !important;
+  }
+
+  .site-nav__link::after {
+    display: none !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     Hero — unpin the camera and keep the complete sheet, copy and tagline.
+     ------------------------------------------------------------------------ */
+
+  .hero,
+  .hero[data-motion] {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    padding-block: var(--space-m) !important;
+  }
+
+  .hero__stage,
+  .hero[data-motion] .hero__stage {
+    position: static !important;
+    top: auto !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding-block: 0 !important;
+  }
+
+  .hero__grid,
+  .hero[data-motion] .hero__grid {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+    align-items: center !important;
+    column-gap: var(--space-l) !important;
+    row-gap: var(--space-l) !important;
+  }
+
+  .hero__content {
+    max-width: none !important;
+  }
+
+  .hero__title {
+    margin-top: var(--space-s) !important;
+    font-size: clamp(var(--step-3), 4.4vw + 1rem, var(--step-5)) !important;
+  }
+
+  .hero__lede {
+    max-width: none !important;
+    margin-top: var(--space-s) !important;
+  }
+
+  .hero__actions {
+    margin-top: var(--space-m) !important;
+    gap: var(--space-xs) !important;
+  }
+
+  .hero__copy-item {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  .hero__line > span,
+  .hero__tagline-line > span {
+    transform: none !important;
+  }
+
+  .hero__visual,
+  .hero[data-motion] .hero__visual {
+    width: 100% !important;
+    max-width: 32.5rem !important;
+    justify-self: end !important;
+  }
+
+  .hero__tagline,
+  .hero[data-motion] .hero__tagline {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    max-width: 32.5rem !important;
+    margin: var(--space-s) 0 0 auto !important;
+    padding: 0 !important;
+    padding-top: var(--space-xs) !important;
+    border-top: 1px solid var(--line) !important;
+    font-size: clamp(var(--step-1), 1.1vw + 0.85rem, var(--step-2)) !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1.04 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    translate: none !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  .hero[data-motion] .hero__tagline::before {
+    display: none !important;
+  }
+
+  .negromap__map,
+  .negromap__bathy,
+  .negromap__graticule,
+  .negromap__datum-rings,
+  .negromap__datum-core,
+  .negromap__callout {
+    transform: none !important;
+  }
+
+  .negromap__sheet,
+  .negromap__crops,
+  .negromap__map,
+  .negromap__grid,
+  .negromap__bathy,
+  .negromap__graticule,
+  .negromap__context,
+  .negromap__land,
+  .negromap__contour,
+  .negromap__admin,
+  .negromap__grat-label,
+  .negromap__label,
+  .negromap__label-island,
+  .negromap__label-sub,
+  .negromap__tile,
+  .negromap__datum-rings,
+  .negromap__datum-core,
+  .negromap__callout {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .negromap__coast-draw,
+  .negromap__leader {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     Services — every sheet in static flow, schematic fully drawn.
+     ------------------------------------------------------------------------ */
+
+  .services__track,
+  .services[data-motion="on"] .services__track {
+    display: block !important;
+    height: auto !important;
+    margin-top: var(--space-l) !important;
+  }
+
+  .services__stage,
+  .services[data-motion="on"] .services__stage {
+    position: static !important;
+    top: auto !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .services__stage-inner,
+  .services[data-motion="on"] .services__stage-inner {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  .services__sheets,
+  .services[data-motion="on"] .services__sheets {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 0 var(--space-m) !important;
+    overflow: visible !important;
+    border-radius: 0 !important;
+  }
+
+  .service-panel,
+  .services[data-motion="on"] .service-panel {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 0 var(--space-s) !important;
+    padding: var(--space-s) var(--space-m) !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    clip-path: none !important;
+    pointer-events: auto !important;
+    animation: none !important;
+    break-inside: avoid;
+  }
+
+  .service-panel:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .service-panel__top {
+    padding-bottom: var(--space-3xs) !important;
+  }
+
+  .service-panel__body,
+  .services[data-motion="on"] .service-panel__body {
+    padding-top: var(--space-s) !important;
+    row-gap: var(--space-s) !important;
+  }
+
+  .service-panel__title,
+  .services[data-motion="on"] .service-panel__title {
+    font-size: var(--step-2) !important;
+    line-height: 1.04 !important;
+  }
+
+  .service-panel__description,
+  .services[data-motion="on"] .service-panel__description {
+    margin-top: var(--space-2xs) !important;
+    font-size: var(--step-0) !important;
+    line-height: 1.5 !important;
+  }
+
+  .service-panel__details,
+  .services[data-motion="on"] .service-panel__details {
+    margin-top: var(--space-s) !important;
+    padding-top: var(--space-2xs) !important;
+    gap: var(--space-m) !important;
+  }
+
+  .service-panel__list li,
+  .services[data-motion="on"] .service-panel__list li {
+    padding-block: var(--space-3xs) !important;
+    font-size: var(--step--1) !important;
+    line-height: 1.42 !important;
+  }
+
+  .service-panel__fit p:last-child {
+    font-size: var(--step--1) !important;
+    line-height: 1.45 !important;
+  }
+
+  .service-panel__foot,
+  .services[data-motion="on"] .service-panel__foot {
+    padding-top: var(--space-xs) !important;
+  }
+
+  .service-panel .service-schematic {
+    width: 100% !important;
+    max-width: 16rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  /* Wires carry SVG transform attributes (arrowheads), so only their stroke
+     dash state and opacity are reset. */
+  .service-panel .ss-wire {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .service-panel .ss-rule,
+  .service-panel .ss-junction,
+  .service-panel .ss-tick,
+  .service-panel .ss-node {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .service-panel .ss-node,
+  .service-panel .ss-junction,
+  .service-panel .ss-tick {
+    transform: none !important;
+  }
+
+  .service-panel .service-schematic__svg,
+  .service-panel .service-schematic__svg * {
+    visibility: visible !important;
+  }
+
+  .services__rail-foot,
+  .services[data-motion="on"] .services__rail-foot {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .services__cta,
+  .services[data-motion="on"] .services__cta {
+    margin-top: 0 !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     Industries — static two-column station grid, every station visible.
+     ------------------------------------------------------------------------ */
+
+  .industries__track,
+  .industries[data-motion="on"] .industries__track {
+    display: block !important;
+    height: auto !important;
+  }
+
+  .industries__stage,
+  .industries[data-motion="on"] .industries__stage {
+    position: static !important;
+    top: auto !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+
+  .industries__frame,
+  .industries[data-motion="on"] .industries__frame {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  .industries__layout,
+  .industries[data-motion="on"] .industries__layout {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  .industries__head,
+  .industries[data-motion="on"] .industries__head {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    align-items: end !important;
+    column-gap: var(--ind-gap) !important;
+    row-gap: var(--space-m) !important;
+  }
+
+  .industries__title,
+  .industries__intro,
+  .industries__aside {
+    grid-column: 1 / -1 !important;
+  }
+
+  .industries__intro,
+  .industries[data-motion="on"] .industries__intro {
+    max-width: 54ch !important;
+    margin-top: 0 !important;
+  }
+
+  .industries__aside,
+  .industries[data-motion="on"] .industries__aside {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .industries__viewport,
+  .industries[data-motion="on"] .industries__viewport {
+    position: relative !important;
+    margin-top: var(--space-l) !important;
+    overflow: visible !important;
+  }
+
+  .industries__strip,
+  .industries[data-motion="on"] .industries__strip {
+    position: static !important;
+    inset: auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: var(--ind-gap) !important;
+    row-gap: var(--space-m) !important;
+    padding-left: 0 !important;
+    transform: none !important;
+  }
+
+  .industries__strip::before {
+    content: none !important;
+  }
+
+  .station,
+  .industries[data-motion="on"] .station {
+    position: relative !important;
+    display: flex !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    break-inside: avoid;
+  }
+
+  .station::after,
+  .industries[data-motion="on"] .station::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  .station__band {
+    height: auto !important;
+    min-height: var(--ind-band) !important;
+    padding-bottom: var(--space-3xs) !important;
+    border-bottom: 1px solid rgba(14, 29, 62, 0.55) !important;
+  }
+
+  .station__title,
+  .industries[data-motion="on"] .station__title {
+    margin-top: var(--space-xs) !important;
+    font-size: clamp(var(--step-1), 1.2vw + 0.75rem, var(--step-2)) !important;
+    line-height: 1.08 !important;
+  }
+
+  .station__description,
+  .industries[data-motion="on"] .station__description {
+    max-width: none !important;
+    margin-top: var(--space-2xs) !important;
+    font-size: var(--step--1) !important;
+    line-height: 1.5 !important;
+  }
+
+  .station__systems,
+  .industries[data-motion="on"] .station__systems {
+    margin-top: var(--space-s) !important;
+  }
+
+  .station__list {
+    margin-top: var(--space-3xs) !important;
+  }
+
+  .station__row {
+    padding-block: var(--space-3xs) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  .station__proof,
+  .industries[data-motion="on"] .station__proof {
+    min-height: 0 !important;
+    margin-top: var(--space-2xs) !important;
+    padding-left: 0 !important;
+  }
+
+  .station__proof:empty {
+    display: none !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     Work — static archive with both projects; pinned stage is not printed.
+     ------------------------------------------------------------------------ */
+
+  .work__static {
+    display: block !important;
+  }
+
+  .work__head {
+    margin-bottom: var(--space-l) !important;
+  }
+
+  .work-entry__figure,
+  .work-entry__body,
+  .work-entry--reverse .work-entry__figure,
+  .work-entry--reverse .work-entry__body {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+
+  .work-entry__figure {
+    width: 100% !important;
+    max-width: 26rem !important;
+    margin-inline: auto !important;
+    break-inside: avoid;
+  }
+
+  .work-entry__body {
+    max-width: none !important;
+  }
+
+  .work-entry + .work-entry {
+    margin-top: var(--space-m) !important;
+    padding-top: var(--space-m) !important;
+  }
+
+  .work__static img,
+  .work__img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    object-fit: cover !important;
+  }
+
+  .work__mat {
+    break-inside: avoid;
+  }
+
+  .work__media {
+    aspect-ratio: 16 / 10 !important;
+    break-inside: avoid;
+  }
+
+  .work__modules li,
+  .work__highlights li {
+    break-inside: avoid;
+  }
+
+  /* ------------------------------------------------------------------------
+     Approach — all five steps as a static vertical rail list.
+     The steps live inside .approach__track (there is no sibling fallback in
+     the DOM), so the track collapses to auto height, the pinned rail/folio
+     are hidden and every sheet is returned to static flow.
+     ------------------------------------------------------------------------ */
+
+  .approach {
+    overflow: visible !important;
+  }
+
+  .approach::before,
+  .approach::after,
+  .approach[data-motion="on"]::before,
+  .approach[data-motion="on"]::after,
+  .approach__stage::before,
+  .approach__stage::after,
+  .approach[data-motion="on"] .approach__stage::before,
+  .approach[data-motion="on"] .approach__stage::after {
+    content: none !important;
+  }
+
+  .approach__track,
+  .approach[data-motion="on"] .approach__track {
+    display: block !important;
+    height: auto !important;
+  }
+
+  .approach__stage,
+  .approach[data-motion="on"] .approach__stage {
+    position: static !important;
+    top: auto !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .approach__frame,
+  .approach[data-motion="on"] .approach__frame {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  .approach__head,
+  .approach[data-motion="on"] .approach__head {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    align-items: start !important;
+    column-gap: clamp(var(--space-s), 1.8vw, var(--space-m)) !important;
+    row-gap: var(--space-m) !important;
+  }
+
+  .approach__title,
+  .approach__aside,
+  .approach[data-motion="on"] .approach__aside {
+    grid-column: 1 / -1 !important;
+  }
+
+  .approach__aside,
+  .approach[data-motion="on"] .approach__aside {
+    max-width: 44rem !important;
+    gap: var(--space-s) !important;
+  }
+
+  .approach[data-motion="on"] .approach__intro {
+    font-size: var(--step-0) !important;
+  }
+
+  .approach__sheets,
+  .approach[data-motion="on"] .approach__sheets {
+    position: relative !important;
+    display: block !important;
+    min-height: 0 !important;
+    flex: none !important;
+    margin-top: var(--space-l) !important;
+    padding-top: 0 !important;
+    overflow: visible !important;
+  }
+
+  .approach__sheets::before,
+  .approach__sheets::after,
+  .approach[data-motion="on"] .approach__sheets::before,
+  .approach[data-motion="on"] .approach__sheets::after {
+    content: none !important;
+  }
+
+  .approach__sheet,
+  .approach[data-motion="on"] .approach__sheet {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    height: auto !important;
+    grid-template-columns: none !important;
+    align-items: stretch !important;
+    column-gap: 0 !important;
+    padding: 0 0 var(--space-m) calc(var(--rail-marker) + var(--space-m)) !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    clip-path: none !important;
+    break-inside: avoid;
+  }
+
+  .approach__sheet:last-child {
+    padding-bottom: 0 !important;
+  }
+
+  /* Vertical ink rail between the numbered step markers. */
+  .approach__sheet:not(:last-child)::before {
+    position: absolute !important;
+    top: var(--rail-half) !important;
+    bottom: calc(-1 * var(--rail-half)) !important;
+    left: calc(var(--rail-half) - 0.5px) !important;
+    display: block !important;
+    width: 1px !important;
+    height: auto !important;
+    background: var(--tick-ink) !important;
+    content: '' !important;
+    pointer-events: none !important;
+  }
+
+  .approach__sheet-top,
+  .approach[data-motion="on"] .approach__sheet-top {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    display: block !important;
+    line-height: 0 !important;
+  }
+
+  .approach__sheet-copy,
+  .approach[data-motion="on"] .approach__sheet-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    grid-column: auto !important;
+    min-width: 0 !important;
+  }
+
+  .approach__sheet-title,
+  .approach[data-motion="on"] .approach__sheet-title {
+    margin-top: 0 !important;
+    font-size: var(--step-2) !important;
+    letter-spacing: -0.025em !important;
+    line-height: 1.08 !important;
+  }
+
+  .approach__sheet-desc,
+  .approach[data-motion="on"] .approach__sheet-desc {
+    flex: none !important;
+    max-width: 62ch !important;
+    margin-top: var(--space-2xs) !important;
+    font-size: var(--step-0) !important;
+    line-height: 1.5 !important;
+  }
+
+  .approach__sheet-output,
+  .approach[data-motion="on"] .approach__sheet-output {
+    width: auto !important;
+    max-width: 42rem !important;
+    margin-top: var(--space-s) !important;
+    padding-top: var(--space-2xs) !important;
+  }
+
+  .approach__sheet-output-text,
+  .approach[data-motion="on"] .approach__sheet-output-text {
+    font-size: var(--step--1) !important;
+    line-height: 1.42 !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     About — reset one-shot reveals, poster draw and mark parallax.
+     ------------------------------------------------------------------------ */
+
+  .about__grid {
+    row-gap: var(--space-l) !important;
+  }
+
+  .about__lead,
+  .about__content {
+    grid-column: 1 / -1 !important;
+  }
+
+  .about__lead {
+    display: block !important;
+  }
+
+  .about__poster {
+    max-width: 28rem !important;
+    margin-top: var(--space-s) !important;
+    break-inside: avoid;
+  }
+
+  .about__content {
+    padding-top: 0 !important;
+  }
+
+  .about__statement {
+    max-width: 22ch !important;
+  }
+
+  .about__copy,
+  .about__statement + .about__copy {
+    max-width: none !important;
+    margin-top: var(--space-s) !important;
+  }
+
+  .about__principles {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: var(--space-m) !important;
+    margin-top: var(--space-l) !important;
+  }
+
+  .about__principles li {
+    padding-bottom: 0 !important;
+    break-inside: avoid;
+  }
+
+  .about__principles li:last-child::after {
+    content: none !important;
+  }
+
+  .about__principles p {
+    max-width: none !important;
+  }
+
+  .about__cta-row {
+    margin-top: var(--space-m) !important;
+  }
+
+  .about__title-text,
+  .about__statement,
+  .about__copy,
+  .about__principles h4,
+  .about__principles p,
+  .about__principle-rule,
+  .about__cta-row,
+  .about__poster-mark,
+  .about__map-coast,
+  .about__map-land,
+  .about__map-contours,
+  .about__map-island,
+  .about__poster-pin {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .about__map-coast {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .about__map-leader,
+  .about__map-label {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     Contact — reset the one-shot entrance and keep form blocks intact.
+     ------------------------------------------------------------------------ */
+
+  .contact__grid {
+    row-gap: var(--space-m) !important;
+  }
+
+  .contact__intro,
+  .brief-panel {
+    grid-column: 1 / -1 !important;
+  }
+
+  .contact__intro {
+    max-width: none !important;
+  }
+
+  .contact__direct {
+    margin-top: var(--space-m) !important;
+    padding-top: var(--space-s) !important;
+  }
+
+  .contact__socials,
+  .contact__note {
+    margin-top: var(--space-s) !important;
+  }
+
+  .contact__note {
+    padding-top: var(--space-s) !important;
+  }
+
+  .contact__intro > *,
+  .brief-panel {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  .brief-panel {
+    padding: 0 var(--space-m) var(--space-m) !important;
+  }
+
+  .brief-panel__head {
+    margin-inline: calc(-1 * var(--space-m)) !important;
+    padding-inline: var(--space-m) !important;
+  }
+
+  .brief-panel__title {
+    margin-top: var(--space-m) !important;
+  }
+
+  .brief-form {
+    margin-top: var(--space-m) !important;
+    gap: var(--space-s) !important;
+  }
+
+  .field,
+  .brief-form__row,
+  .brief-panel__head,
+  .brief-panel__title {
+    break-inside: avoid;
+  }
+
+  .site-footer {
+    padding-top: var(--space-l) !important;
+    padding-bottom: var(--space-s) !important;
+    break-inside: avoid;
+  }
+
+  .site-footer__top {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr) minmax(0, 1.05fr) minmax(0, 0.85fr) !important;
+    column-gap: var(--space-m) !important;
+    row-gap: var(--space-m) !important;
+    padding-bottom: var(--space-m) !important;
+  }
+
+  .site-footer__brand {
+    grid-column: auto !important;
+    max-width: none !important;
+  }
+
+  .site-footer__tagline {
+    margin-top: var(--space-s) !important;
+  }
+
+  .site-footer__blurb {
+    margin-top: var(--space-2xs) !important;
+    font-size: var(--step--1) !important;
+    line-height: 1.5 !important;
+  }
+
+  .site-footer__coords {
+    margin-top: var(--space-s) !important;
+    font-size: 0.625rem !important;
+  }
+
+  .site-footer__heading {
+    margin-bottom: var(--space-2xs) !important;
+  }
+
+  .site-footer__col ul {
+    gap: var(--space-3xs) !important;
+  }
+
+  .site-footer__col a {
+    font-size: var(--step--1) !important;
+    line-height: 1.4 !important;
+  }
+
+  .site-footer__bottom {
+    gap: var(--space-3xs) var(--space-m) !important;
+    padding-top: var(--space-s) !important;
+    font-size: 0.75rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     Field-note ribbon — static clipped strip, no scrub transform.
+     ------------------------------------------------------------------------ */
+
+  .field-note-ribbon {
+    overflow: hidden !important;
+    break-inside: avoid;
+  }
+
+  .field-note-ribbon__track {
+    transform: none !important;
+    padding-block: var(--space-xs) !important;
+    font-size: var(--step-1) !important;
+  }
+}

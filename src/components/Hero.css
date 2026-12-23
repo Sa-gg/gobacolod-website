@@ -1,10 +1,22 @@
-﻿.hero {
+﻿/*
+ * Hero — "DATUM: BACOLOD".
+ *
+ * Base CSS is the final, fully visible design: no hidden text, no keyframes.
+ * Motion lives in Hero.tsx (GSAP matchMedia). The pinned stage layout below
+ * only applies behind .hero[data-motion="on"], which GSAP sets exclusively
+ * when MOTION_OK + PIN_STAGE both match, and the same media query guards it.
+ */
+
+.hero {
   position: relative;
+  scroll-margin-top: calc(var(--header-height) + 1px);
+}
+
+.hero__stage {
   display: flex;
   min-height: clamp(680px, calc(100svh - var(--header-height)), 880px);
   align-items: center;
   padding-block: clamp(var(--space-xl), 5vh, var(--space-2xl));
-  scroll-margin-top: calc(var(--header-height) + 1px);
 }
 
 .hero__grid {
@@ -15,6 +27,8 @@
 }
 
 .hero__content {
+  position: relative;
+  z-index: 3;
   max-width: 46rem;
 }
 
@@ -23,14 +37,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2xs) var(--space-m);
-  color: var(--ink-2);
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: var(--step--2);
   font-weight: 500;
   letter-spacing: 0.07em;
   line-height: 1.4;
   text-transform: uppercase;
-  animation: hero-fade-up 560ms 60ms var(--ease-out) both;
 }
 
 .hero__meta-place {
@@ -48,11 +61,6 @@
   content: '';
 }
 
-.hero__meta time {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
 .hero__title {
   margin-top: var(--space-m);
   font-family: var(--font-display);
@@ -63,33 +71,17 @@
   text-wrap: balance;
 }
 
+/* Masked line rise: padding keeps descenders (y in "you work.") inside the clip;
+   the negative margin cancels it so line spacing stays at 0.93. */
 .hero__line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.09em;
-  margin-bottom: -0.09em;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
 }
 
 .hero__line > span {
   display: inline-block;
-  transform: translateY(112%);
-  animation: hero-line-in 760ms var(--ease-out) forwards;
-}
-
-.hero__line:nth-child(1) > span {
-  animation-delay: 40ms;
-}
-
-.hero__line:nth-child(2) > span {
-  animation-delay: 120ms;
-}
-
-.hero__line:nth-child(3) > span {
-  animation-delay: 200ms;
-}
-
-.hero__line:nth-child(4) > span {
-  animation-delay: 280ms;
 }
 
 .hero__line--indent-one {
@@ -103,7 +95,6 @@
 .hero__lede {
   max-width: 37rem;
   margin-top: var(--space-m);
-  animation: hero-fade-up 620ms 340ms var(--ease-out) both;
 }
 
 .hero__actions {
@@ -112,34 +103,158 @@
   align-items: center;
   gap: var(--space-s);
   margin-top: var(--space-l);
-  animation: hero-fade-up 620ms 440ms var(--ease-out) both;
 }
+
+/* Scroll hint: fine-pointer desktop with the same viewport gate as PIN_STAGE.
+   Hidden on touch / narrow / short viewports; GSAP fades it on the first scroll. */
+.hero__hint {
+  display: none;
+}
+
+@media (min-width: 1100px) and (min-height: 720px) and (hover: hover) and (pointer: fine) {
+  .hero__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-l);
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .hero__hint::before {
+    width: 1.75rem;
+    height: 1px;
+    flex: none;
+    background: currentColor;
+    content: '';
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__hint {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Visual column: sheet + tagline plate
+   -------------------------------------------------------------------------- */
 
 .hero__visual {
+  width: 100%;
+  max-width: 34rem;
   min-width: 0;
+  justify-self: end;
 }
 
-@keyframes hero-line-in {
-  to {
-    transform: translateY(0);
+/* Static tagline plate: a modest caption under the sheet for touch, narrow and
+   reduced-motion visitors. In the pinned scene it moves into the stage left column. */
+.hero__tagline {
+  width: 100%;
+  max-width: 32.5rem;
+  margin-top: var(--space-m);
+  margin-left: auto;
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(var(--step-1), 1.1vw + 0.85rem, var(--step-2));
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+}
+
+.hero__tagline-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.hero__tagline-line > span {
+  display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   Pinned scene (mirrors PIN_STAGE); data-motion is set by Hero.tsx only when
+   MOTION_OK + PIN_STAGE both match, so these rules never hide content statically.
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 1100px) and (min-height: 720px) and (hover: hover) and (pointer: fine) {
+  /*
+   * Pull the track up under the sticky header (81px = header height + hairline)
+   * so the pinned stage starts at viewport top at scrollY 0 and the full 100svh
+   * stage is visible on 720px-tall desktops. Track height and travel stay the
+   * same: start 0, end = height - 100svh. The opaque header overlays the top
+   * 81px and the stage's padding-top keeps content clear of it.
+   */
+  .hero[data-motion="on"] {
+    height: calc(100svh - var(--header-height) + var(--pin-hero-hold) + 24svh);
+    min-height: 0;
+    margin-top: calc(-1 * (var(--header-height) + 1px));
   }
-}
 
-@keyframes hero-fade-up {
-  from {
+  .hero[data-motion="on"] .hero__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+    align-items: center;
+    padding-block: 0;
+    padding-top: var(--header-height);
+  }
+
+  .hero[data-motion="on"] .hero__grid {
+    position: relative;
+  }
+
+  /* Scoped promo for the single scrubbed camera layer (removed with data-motion). */
+  .hero[data-motion="on"] .negromap__map {
+    will-change: transform;
+  }
+
+  .hero[data-motion="on"] .hero__tagline {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: 2;
+    width: auto;
+    max-width: 48%;
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+    font-size: clamp(var(--step-4), 6.2vw, var(--step-6));
+    letter-spacing: -0.045em;
+    line-height: 0.94;
     opacity: 0;
-    transform: translateY(0.9rem);
+    visibility: hidden;
+    translate: 0 -50%;
+    pointer-events: none;
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .hero[data-motion="on"] .hero__tagline::before {
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    margin-bottom: var(--space-m);
+    background: var(--ink);
+    content: '';
   }
 }
+
+/* --------------------------------------------------------------------------
+   Stacked layout (≤1099px): copy above the sheet; no pin, no extra height
+   -------------------------------------------------------------------------- */
 
 @media (max-width: 1099px) {
-  .hero {
-    min-height: auto;
+  .hero__stage {
+    min-height: 0;
     padding-block: var(--space-2xl) var(--space-3xl);
   }
 
@@ -153,19 +268,18 @@
   }
 
   .hero__visual {
-    width: 100%;
     max-width: 34rem;
     justify-self: end;
   }
 }
 
 @media (max-width: 640px) {
-  .hero {
+  .hero__stage {
     padding-top: var(--space-xl);
   }
 
   .hero__visual {
-    max-width: 30rem;
+    max-width: 32.5rem;
     justify-self: center;
   }
 
@@ -176,18 +290,5 @@
 
   .hero__actions .button {
     width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__meta,
-  .hero__line > span,
-  .hero__lede,
-  .hero__actions {
-    animation: none !important;
-  }
-
-  .hero__line > span {
-    transform: none;
   }
 }
